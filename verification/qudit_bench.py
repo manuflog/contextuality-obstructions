@@ -19,11 +19,22 @@
 #   cert16 (d=16, dim 256) the same DP cap 362 + cos(pi/8) holds but is PROVABLY
 #   not attained; kernel-certified exclusion refines it to <= 357 + 6cos(pi/8)
 #   and a pinned assignment attains 296 + 67cos(pi/8) - exact sandwich, exact
-#   maximum OPEN (labeled). The d=4 census's 61 facet classes (23,256
-#   facets; tier-2 sub-orbit: 21,504 exact {0,+-1}-lifts with integer bounds {6,7})
-#   are STATE-DEPENDENT witnesses (CF(rho)>0 <=> facet violated, V43). At single-qudit
-#   d=6,8,10,12 the program has KS-colorability obstructions only (V57); NO operator
-#   witness with a deterministic bound exists there today.
+#   maximum OPEN (labeled). (4) NEW, stage cert6: canonical d=6 certificate
+#   (cert6_min.json: the PM x3 closed-triple family at m=2, Hilbert dim 36, six
+#   contexts, lam=(1,1,1,5,5,5), value 3 = d/2) with EXACT calibrated bounds:
+#   quantum 6 on every state; ambient classical max 9/2 (full 6^9 exhaustion;
+#   equals the lam-congruence DP cap, attained), spectra-constrained max 4
+#   (2^9; PM's own histogram - the KS spectral constraint is load-bearing at
+#   d=6, unlike d=4 and d=8); minimal (no proper subfamily certifies); and at
+#   m=1 NO closed-triple certificate exists at all (a pinned spectra-respecting
+#   assignment solves ALL 56 closed commuting triples on the 35 single-qudit
+#   labels) - the last even rung <= 8, closed. The d=4 census's 61 facet classes
+#   (23,256 facets; tier-2 sub-orbit: 21,504 exact {0,+-1}-lifts with integer
+#   bounds {6,7}) are STATE-DEPENDENT witnesses (CF(rho)>0 <=> facet violated,
+#   V43). At single-qudit d=6,8,10,12 the program has KS-colorability
+#   obstructions only (V57); NO operator witness with a deterministic bound
+#   exists there today (the d=6 witness above lives at m=2, dim 36; stage cert6
+#   PROVES the single-qudit closed-triple route empty at d=6).
 # (ii) MARGINS, all exact rational arithmetic: PM has v_mixed = 6 = v_Q, so the
 #   state-depolarizing threshold eps* = (v_Q-bound)/(v_Q-v_mixed) is UNDEFINED (0/0):
 #   state noise never degrades a state-independent witness. Under the uniform context-
@@ -38,14 +49,16 @@
 #   a Weyl word is (permutation, exponent vector) over tau = e^{i*pi/d}, multiplied
 #   by integer arithmetic on exponents mod 2d; scalars, traces and eigenvalue sets
 #   are decided by exact reduction modulo Phi_{2d}(x) = x^d + 1 (2d a power of two
-#   for every dimension used here: d = 2,4,8,16). No float enters any certificate
+#   for every dimension needing traces: d = 2,4,8,16; the d=6 stage decides only
+#   scalars and eigenphase sets, which need no cyclotomic reduction - monomial
+#   exponents live in Z_12 exactly). No float enters any certificate
 #   path; numpy is used only for exact int64 linear algebra on small integers.
 #   Deterministic bounds by exhaustive enumeration (512 PM sign assignments; 64
 #   census vertices rebuilt from scratch). Caches are read ONLY
 #   (cert*_min.json, fiber16_ctxs.json, cert16_lambda.npy, d4_facet_classes.npz,
 #   d4_tier2_orbit_data.npz); no file is written or modified.
 # STAGES (CLI):  python3 qudit_bench.py
-#   [inventory|margins|cert4bound|towerbounds|ledger|report|all]
+#   [inventory|margins|cert4bound|cert6|towerbounds|ledger|report|all]
 #   (default: all). EXPECTED FINAL OUTPUT LINE:  V58 PASS  (~1 min: the
 #   towerbounds exclusion machinery dominates; all other stages are < 1 s)
 import sys, os, json, itertools
@@ -279,6 +292,12 @@ def certs_certify():
     out["cert4"] = dict(d=4, contexts=len(it4),
                         nobs=len({v for C, _ in it4 for v in C}),
                         value=int(c4["value"]), svals=s4)
+    c6 = json.load(open("cert6_min.json"))
+    it6 = [([tuple(v) for v in it["ctx"]], int(it["lam"])) for it in c6["items"]]
+    s6 = cert_verify(6, it6, int(c6["value"]))
+    out["cert6"] = dict(d=6, contexts=len(it6),
+                        nobs=len({v for C, _ in it6 for v in C}),
+                        value=int(c6["value"]), svals=s6)
     c8 = json.load(open("cert8_min.json"))
     it8 = [([tuple(v) for v in it["ctx"]], int(it["lam"])) for it in c8["items"]]
     s8 = cert_verify(8, it8, int(c8["value"]))
@@ -434,7 +453,7 @@ def stage_inventory():
     print("    | calibration point: ibm_fez holonomy job S = 4.6125 +- 0.0173 -- a")
     print("    |   CALIBRATION POINT, not a result (QC_BRIDGE.md M3 charter).")
     print("-" * 78)
-    for k in ("cert4", "cert8", "cert16"):
+    for k in ("cert4", "cert6", "cert8", "cert16"):
         c = ce[k]
         print(f"{c['d']*c['d']:>3} (Weyl d={c['d']} m=2) | {k}: {c['contexts']} contexts, "
               f"{c['nobs']} observables | Weyl-COCYCLE certificate (state-independent)")
@@ -445,6 +464,12 @@ def stage_inventory():
             print("    |   paperB's cos-functional S=sum_C cos(2pi(s_hat_C - s(C))/d) on the")
             print("    |   six cert4 contexts has classical max 4 (exhaustive, exact) vs")
             print("    |   quantum value 6 -> a calibrated SIC operator witness at d=4.")
+        elif k == "cert6":
+            print("    | deterministic bound: 9/2 ambient / 4 spectra-constrained - DERIVED")
+            print("    |   IN THIS SCRIPT (stage cert6): full exhaustions (6^9 and 2^9), all")
+            print("    |   exact rational/integer arithmetic; quantum value 6 every state;")
+            print("    |   the last even rung <= 8, closed 2026-08-08. Also proved there:")
+            print("    |   NO closed-triple certificate exists at d=6, m=1 (single qudit).")
         elif k == "cert8":
             print("    | deterministic bound: 88 + sqrt2/2 EXACT - DERIVED IN THIS SCRIPT")
             print("    |   (stage towerbounds): congruence-DP upper bound in Q(sqrt2) +")
@@ -456,7 +481,8 @@ def stage_inventory():
             print("    |   max <= 357 + 6cos(pi/8) (quantum 363 every state); the DP cap")
             print("    |   362 + cos(pi/8) is valid but provably NOT attained. The exact")
             print("    |   maximum is not certified and is labeled OPEN, not papered over.")
-        src = {"cert4": "cert4_min.json", "cert8": "cert8_min.json (verify_cert8.py)",
+        src = {"cert4": "cert4_min.json", "cert6": "cert6_min.json",
+               "cert8": "cert8_min.json (verify_cert8.py)",
                "cert16": "fiber16_ctxs.json + cert16_lambda.npy (verify_cert16.py)"}[k]
         print(f"    | pinned: {src} | certified: RECOMPUTED HERE (exact monomial algebra)")
     print("-" * 78)
@@ -482,13 +508,15 @@ def stage_inventory():
     print("    | certified: CITED - V57 nonrigid_ks_tower.py (SAT/CaDiCaL uncolorability +")
     print("    |   criticality re-checks). NOT re-run in this script (external SAT dep).")
     print("-" * 78)
-    print("d=6, 10, 12 (Weyl, m=2) | operator witness with deterministic bound: NONE.")
+    print("d=10, 12 (Weyl, m=2) | operator witness with deterministic bound: NONE.")
     print("    | What exists instead: paperB Thm 'attain' asserts value-d/2 attainment at")
     print("    |   every even d (ROZF lower-bound construction, cited, not instantiated");
-    print("    |   here); V45 exhibits d=6 value-3 families for in-script random seeds")
-    print("    |   (tau_gauge_general.py) - no canonical pinned d=6 certificate file.")
-    print("    | Honest verdict: at d=6..12 the program possesses NO operator witness")
-    print("    |   with a deterministic classical bound today. Stated, not papered over.")
+    print("    |   here). d=6 GRADUATED from this list 2026-08-08: stage cert6 pins the")
+    print("    |   canonical certificate + exact bounds (V45's in-script random-seed")
+    print("    |   families superseded by cert6_min.json).")
+    print("    | Honest verdict: at d=10 and d=12 the program possesses NO operator")
+    print("    |   witness with a deterministic classical bound today. Stated, not")
+    print("    |   papered over.")
     print("-" * 78)
     print("paperB/paperC on d/2 holonomy values as witnesses: paperB frames the value d/2")
     print("  as a 'structural fingerprint' with a state-independent measurement protocol")
@@ -681,6 +709,247 @@ def stage_cert4bound():
     print("  ancilla) readout of the three observables, where the ledger stage's")
     print("  assumptions (A1)-(A4) apply unchanged.")
     print("V58 cert4bound PASS")
+
+# ----------------------------------------------------------------------------------
+# cert6: canonical d=6 certificate + calibrated bounds + m=1 absence proof.
+# ----------------------------------------------------------------------------------
+
+# Pinned spectra-respecting assignment in Z_6^35 solving ALL 56 closed commuting
+# triples at d=6, m=1 (sorted-label order over the 35 nonzero labels of Z_6^2,
+# one base-6 digit each).  Found offline by CRT (GF(2) x GF(3) Gaussian
+# elimination) + coset search; NOTHING about how it was found is load-bearing:
+# it is fully re-verified below in exact arithmetic.
+_G6M1_GLOBAL = "00000043340050323033003040040023320"
+# Pinned ambient assignment in Z_6^9 attaining the cert6 classical max 9/2
+# (sorted-observable order, one base-6 digit each); re-verified below.
+_G6_ATTAIN = "001400000"
+
+_C6 = None
+def cert6_certify():
+    """cert6: the canonical d=6 Weyl certificate (last even rung <= 8), its exact
+    calibrated witness bounds, and the proof that m=1 admits no certificate.
+    CLAIM.
+      (i) FAMILY (cert6_min.json).  The six contexts obtained by TRIPLING the
+        Peres-Mermin labels (v = 3p in Z_6^4, p the nine PM Weyl labels; rows
+        R1,R2,R3 then columns C1,C2,C3) are closed commuting triples of d=6
+        Weyl observables on (C^6)^{x2} (Hilbert dim 36): pairwise commutation
+        and product = omega^{s(C)} I with s = (0,0,0,0,0,3) hold as exact
+        operator identities (omega = e^{i pi/3}); every observable satisfies
+        W(v)^2 = I exactly, with exact spectrum {0,3} (omega-exponents, i.e.
+        eigenvalues +-1).  The weights lam = (1,1,1,5,5,5) satisfy the
+        multiplicity identity lam^T A == 0 (mod 6) -- indeed the INTEGER
+        identity (1,1,1,-1,-1,-1) A = 0 (rows minus columns; each observable
+        lies in exactly one row and one column context) -- and lam.s = 15 == 3
+        = d/2 (mod 6): an odd-carry certificate of value 3, verified by
+        cert_verify from the pinned JSON.  MINIMALITY: deleting any one context
+        leaves NO certificate on the remaining five (exhaustion over all 6^5
+        weight vectors, for each of the 6 deletions); since a certificate on a
+        proper subfamily extends by zeros, no proper subfamily certifies.
+      (ii) CALIBRATED WITNESS.  For the cos-functional S(g) = sum_C
+        cos(2pi(s_hat_C - s(C))/6):  v_Q = 6 on EVERY state (each context
+        correlator is a scalar operator identity, so also v_mixed = 6).  At d=6
+        the deficit costs 1 - cos(2pi delta/6) are the RATIONALS
+        {0, 1/2, 3/2, 2, 3/2, 1/2} and 2*S(g) is an integer: the entire
+        decision path is exact integer/Fraction arithmetic.  Classical maxima:
+        - ambient Z_6^9: EXACTLY 9/2, by exhaustion over all 6^9 = 10,077,696
+          assignments (51,840 attain; none reach 5, 11/2 or 6; the full 2S
+          histogram is pinned and symmetric).  9/2 equals the DP cap 6 - K_6,
+          K_6 = 3/2 from lam's own forced congruence sum lam_C delta_C == 3
+          (mod 6) -- cap ATTAINED; the pinned _G6_ATTAIN is re-verified
+          (deficits (0,5,0,0,1,1), congruence instance 3, exact cost 3/2).
+          FINDING: the mod-2-only weights (3,3,3,3,3,3) are ALSO a value-3
+          certificate, but their DP cap 6 - 1/2 = 11/2 is valid yet NOT
+          attained -- at d == 2 (mod 4) the calibration cap depends on lam
+          beyond lam mod 2 (the mod-3 component of lam is load-bearing),
+          although the certificate VALUE does not (paperB: only lam mod 2
+          carries value).
+        - spectra-constrained (g(v) in the exact spectrum {0,3}): EXACTLY 4,
+          by exhaustion over all 2^9 = 512 assignments; 96 attain; S-histogram
+          {-4:96, 0:320, 4:96} -- Peres-Mermin's own histogram.  Unlike d=4
+          and d=8, the KS spectral constraint IS load-bearing at d=6, and it
+          restores the PM constants (6 vs 4).
+        Margins: v_mixed = v_Q -> state-depolarizing threshold UNDEFINED (as
+        PM/cert4/cert8); visibility model S(eta) = 6 eta: ambient eta* = 3/4,
+        eps* = 1/4; spectra-constrained eta* = 2/3, eps* = 1/3.
+      (iii) m=1 ABSENCE.  At d=6, m=1 there are exactly 56 closed commuting
+        triples (as multisets) over the 35 nonzero labels of Z_6^2; the
+        enumeration is complete because commutation is EQUIVALENT to the
+        vanishing of the symplectic form mod 6, verified operator-by-operator
+        on all 595 label pairs.  The pinned assignment _G6M1_GLOBAL satisfies
+        A g == s (mod 6) for ALL 56 contexts AND respects every observable's
+        exact spectrum.  Hence every left-kernel pairing vanishes
+        (u.s = u.(A g) = (u A).g == 0 mod 6) on every subfamily, and the
+        cos-functional classical max equals n_C on every closed-triple family:
+        NO certificate and NO witness exists at d=6, m=1.  m=2 is the true
+        minimum, and 36 = dim is not reducible to 6 by this route.
+    PROOF.  Operator facts in the exact monomial algebra (exponents mod 12;
+      scalars via m_scalar, spectra via eig_omega_set -- no trace or cyclotomic
+      reduction is needed, so d=6 fits although 2d = 12 is not a power of two).
+      Certificate re-checked from the JSON by cert_verify; bounds by the
+      exhaustions above on exact integers (2S in Z); DP caps by
+      _dp_congruence_min on Fractions; minimality by exhaustion.  Deterministic;
+      no float anywhere on a decision path.
+    EXPECTED.  s = (0,0,0,0,0,3); ambient bound 9/2 (gap 3/2, eps* = 1/4);
+      spectra-constrained bound 4 (gap 2, eps* = 1/3); DP caps 9/2 (tight) and
+      11/2 (loose, not attained); m=1: 56 triples, pinned global solution
+      verified; stage prints 'V58 cert6 PASS'."""
+    global _C6
+    if _C6 is not None: return _C6
+    d = 6
+    ce = certs_certify()                       # includes cert_verify on cert6
+    c6 = json.load(open("cert6_min.json"))
+    items = [([tuple(v) for v in it["ctx"]], int(it["lam"])) for it in c6["items"]]
+    fam = [C for C, _ in items]; lams = [l for _, l in items]
+    svals = ce["cert6"]["svals"]
+    assert len(fam) == 6 and svals == [0, 0, 0, 0, 0, 3]
+    assert lams == [1, 1, 1, 5, 5, 5] and all(l % 2 == 1 for l in lams)
+    obs = sorted({v for C in fam for v in C}); oi = {v: k for k, v in enumerate(obs)}
+    assert len(obs) == 9
+    W = weyl_builder(d, 2)
+    for v in obs:                              # exact involutions, spectrum {0,3}
+        assert set(v) <= {0, 3}, "labels are 3x PM labels"
+        assert m_scalar(m_mul(W(v), W(v))) == 0, (v, "W^2 != I")
+        assert eig_omega_set(W(v), d) == [0, 3], (v, "spectrum")
+    A = np.zeros((6, 9), dtype=np.int64)
+    for r, C in enumerate(fam):
+        for v in C: A[r, oi[v]] += 1
+    lam = np.array(lams, dtype=np.int64)
+    sv = np.array(svals, dtype=np.int64)
+    assert not ((lam @ A) % d).any()
+    assert (np.array([1, 1, 1, -1, -1, -1]) @ A == 0).all(), "integer kernel identity"
+    # ---- (i) minimality: drop any context -> no certificate on the rest --------
+    U5 = np.array(list(itertools.product(range(d), repeat=5)), dtype=np.int64)
+    for drop in range(6):
+        keep = [i for i in range(6) if i != drop]
+        ker = U5[((U5 @ A[keep]) % d == 0).all(axis=1)]
+        assert not ((ker @ sv[keep]) % d == 3).any(), ("prunable", drop)
+    # ---- (ii) DP caps (Fractions) ----------------------------------------------
+    cost6 = [Fraction(0), Fraction(1, 2), Fraction(3, 2), Fraction(2),
+             Fraction(3, 2), Fraction(1, 2)]
+    K6 = _dp_congruence_min(d, cost6, lams, d // 2)
+    assert K6 == Fraction(3, 2)
+    K6_mod2 = _dp_congruence_min(d, cost6, [3] * 6, d // 2)
+    assert K6_mod2 == Fraction(1, 2)          # cap 11/2: valid but NOT attained
+    bound_amb = Fraction(6) - K6              # 9/2
+    # ---- (ii) ambient exhaustion over Z_6^9, exact integers (2S in Z) ----------
+    TWO = np.array([2, 1, -1, -2, -1, 1], dtype=np.int16)   # 2 cos(2 pi k/6)
+    idxs = [np.where(A[r] > 0)[0] for r in range(6)]
+    assert all(len(ix) == 3 for ix in idxs)
+    pre = np.array(list(itertools.product(range(d), repeat=6)), dtype=np.int8)
+    hist = Counter()
+    for tail in itertools.product(range(d), repeat=3):
+        g = np.empty((len(pre), 9), dtype=np.int8)
+        g[:, :6] = pre; g[:, 6:] = np.array(tail, dtype=np.int8)
+        S2 = np.zeros(len(pre), dtype=np.int16)
+        for r in range(6):
+            i0, i1, i2 = idxs[r]
+            S2 += TWO[(g[:, i0].astype(np.int16) + g[:, i1] + g[:, i2]
+                       - int(sv[r])) % d]
+        for uu, cc in zip(*np.unique(S2, return_counts=True)):
+            hist[int(uu)] += int(cc)
+    assert sum(hist.values()) == 6 ** 9
+    assert max(hist) == 9 and hist[9] == 51840, "ambient max 2S = 9, count"
+    assert 10 not in hist and 11 not in hist and 12 not in hist
+    assert hist == {k: hist[-k] for k in hist}, "2S histogram is symmetric"
+    assert Fraction(max(hist), 2) == bound_amb, "DP cap with lam is TIGHT"
+    g_at = np.array([int(ch) for ch in _G6_ATTAIN], dtype=np.int64)
+    dlt = (A @ g_at - sv) % d
+    assert list(dlt) == [0, 5, 0, 0, 1, 1]
+    assert int((lam * dlt).sum()) % d == d // 2      # forced congruence, instance
+    assert sum(cost6[int(x)] for x in dlt) == K6
+    # ---- (ii) spectra-constrained exhaustion (g(v) in {0,3}) -------------------
+    G2 = np.array(list(itertools.product((0, 3), repeat=9)), dtype=np.int64)
+    S2c = TWO[(G2 @ A.T - sv) % d].sum(axis=1)
+    hc = Counter(int(x) for x in S2c)
+    assert hc == {-8: 96, 0: 320, 8: 96}, "PM's own histogram"
+    bound_spec = Fraction(int(S2c.max()), 2)
+    assert bound_spec == 4
+    # ---- (iii) m=1 absence ------------------------------------------------------
+    W1 = weyl_builder(d, 1)
+    labels1 = [v for v in itertools.product(range(d), repeat=2) if any(v)]
+    l1 = {v: i for i, v in enumerate(labels1)}
+    def sym1(u, v): return (u[0] * v[1] - u[1] * v[0]) % d
+    for i, u in enumerate(labels1):            # commutation <=> symplectic == 0
+        for v in labels1[i + 1:]:
+            comm = m_mul(W1(u), W1(v)) == m_mul(W1(v), W1(u))
+            assert comm == (sym1(u, v) == 0), (u, v)
+    trips = set()
+    for u in labels1:
+        for v in labels1:
+            if sym1(u, v): continue
+            w = ((-(u[0] + v[0])) % d, (-(u[1] + v[1])) % d)
+            if any(w):
+                trips.add(tuple(sorted((u, v, w))))
+    trips = sorted(trips)
+    assert len(trips) == 56
+    A1 = np.zeros((56, 35), dtype=np.int64); s1 = np.zeros(56, dtype=np.int64)
+    for r, T in enumerate(trips):
+        P = m_id(d, 2 * d)
+        for v in T:
+            P = m_mul(P, W1(v)); A1[r, l1[v]] += 1
+        e = m_scalar(P)
+        assert e is not None and e % 2 == 0, ("m=1 product not an omega scalar", T)
+        s1[r] = (e // 2) % d
+    g1 = np.array([int(ch) for ch in _G6M1_GLOBAL], dtype=np.int64)
+    assert len(g1) == 35 and (g1 < d).all()
+    assert not ((A1 @ g1 - s1) % d).any(), "pinned global m=1 solution"
+    for v in labels1:
+        assert int(g1[l1[v]]) in set(eig_omega_set(W1(v), d)), ("spectrum", v)
+    _C6 = dict(svals=svals, lams=lams, v_Q=Fraction(6), v_mixed=Fraction(6),
+               bound_amb=bound_amb, K6=K6, K6_mod2=K6_mod2,
+               n_att_amb=hist[9], hist_amb=dict(sorted(hist.items())),
+               bound_spec=bound_spec, n_att_spec=hc[8],
+               hist_spec=dict(sorted(hc.items())),
+               eps_amb=1 - bound_amb / 6, eps_spec=1 - bound_spec / 6,
+               n_trips_m1=len(trips), n_labels_m1=len(labels1))
+    return _C6
+
+def stage_cert6():
+    print("=" * 78)
+    print("V58 STAGE cert6 - canonical d=6 certificate, exact calibration, m=1 absence")
+    print("=" * 78)
+    c = cert6_certify()
+    print("[family] cert6_min.json: the PM x3 closed-triple family at d=6, m=2 (Hilbert")
+    print("  dim 36): six contexts (PM rows R1..R3, columns C1..C3 with labels tripled,")
+    print(f"  v = 3p in Z_6^4), 9 observables; exact phases s = {c['svals']} (products")
+    print("  = omega^s I re-verified as operator identities; every observable W^2 = I")
+    print(f"  with exact spectrum {{0,3}}). Certificate lam = {c['lams']}: lam^T A == 0")
+    print("  (mod 6) via the INTEGER identity (1,1,1,-1,-1,-1) A = 0 (rows - columns),")
+    print("  and lam.s = 15 == 3 = d/2 (mod 6) - odd-carry certificate, value 3.")
+    print("  MINIMAL: deleting any one context leaves no certificate (6 x 6^5 weight")
+    print("  vectors exhausted) - no proper subfamily certifies.")
+    print(f"[quantum] v_Q = {c['v_Q']} on EVERY state incl. maximally mixed (each context")
+    print(f"  correlator is identically 1 - scalar identity); v_mixed = {c['v_mixed']} = v_Q.")
+    print("[classical - all exact: costs 1-cos(2pi k/6) in {0,1/2,3/2,2}, 2S in Z]")
+    print(f"  ambient Z_6^9: bound = {c['bound_amb']} by EXHAUSTION over all 6^9 = 10,077,696")
+    print(f"  assignments ({c['n_att_amb']} attain; none reach 5, 11/2 or 6; symmetric 2S")
+    print(f"  histogram, pinned). Equals the DP cap 6 - K_6, K_6 = {c['K6']} from lam's")
+    print("  forced congruence sum lam_C delta_C == 3 (mod 6) -> cap ATTAINED (pinned")
+    print("  assignment _G6_ATTAIN re-verified: deficits (0,5,0,0,1,1), cost 3/2).")
+    print(f"  FINDING: the mod-2-only weights (3,3,3,3,3,3) also certify value 3, but")
+    print(f"  their DP cap 6 - {c['K6_mod2']} = 11/2 is valid yet NOT attained: at d == 2 (mod 4)")
+    print("  the calibration cap depends on lam beyond lam mod 2 (the mod-3 component")
+    print("  is load-bearing), although the certificate value does not.")
+    print(f"  spectra-constrained (g(v) in {{0,3}}): bound = {c['bound_spec']} by exhaustion over all")
+    print(f"  2^9 = 512 assignments ({c['n_att_spec']} attain; S-histogram {c['hist_spec']}")
+    print("  in 2S units = PM's own {-4:96, 0:320, 4:96}). Unlike d=4 and d=8, the KS")
+    print("  spectral constraint IS load-bearing at d=6; it restores the PM constants.")
+    print(f"[margins] gaps: ambient {c['v_Q'] - c['bound_amb']}, spectra-constrained {c['v_Q'] - c['bound_spec']}. State-")
+    print("  depolarizing threshold UNDEFINED (v_mixed = v_Q, as PM/cert4/cert8).")
+    print(f"  Visibility S(eta) = 6 eta: ambient eta* = {c['bound_amb'] / 6}, eps* = {c['eps_amb']};")
+    print(f"  spectra-constrained eta* = {c['bound_spec'] / 6}, eps* = {c['eps_spec']}.")
+    print("  calibration point: NONE - no d=6 hardware run exists; none invented.")
+    print(f"[m=1 absence] at d=6, m=1: exactly {c['n_trips_m1']} closed commuting triples over the")
+    print(f"  {c['n_labels_m1']} nonzero labels (enumeration complete: commutation <=> symplectic")
+    print("  form == 0 mod 6, verified on all 595 pairs). The pinned assignment")
+    print("  _G6M1_GLOBAL solves A g == s (mod 6) on ALL of them AND respects every")
+    print("  exact spectrum -> every kernel pairing vanishes on every subfamily: NO")
+    print("  certificate and NO cos-functional witness exists at m=1. The m=2 family")
+    print("  above is the true minimum for the d=6 rung.")
+    print("[protocol caveat - as cert4bound] the bound is operational only under")
+    print("  physically separate readout of a context's observables; ledger stage")
+    print("  assumptions (A1)-(A4) apply unchanged.")
+    print("V58 cert6 PASS")
 
 # ----------------------------------------------------------------------------------
 # towerbounds support 1: exact real-cyclotomic subfields Q(cos(2pi/d)), d = 8, 16.
@@ -1334,18 +1603,20 @@ def stage_report():
     print("  - NOT a foundational test of quantum mechanics, and the ibm_fez S = 4.6125")
     print("    is a calibration point for the benchmarking pipeline, never a result.")
     print("  - No operator witness with a deterministic bound exists in this program at")
-    print("    d = 6, 10, 12 today (d = 8 now has one via cert8/towerbounds); the gap")
-    print("    list and stage-2 candidates are in arxiv/moonshots/QUDIT_BENCH.md.")
+    print("    d = 10, 12 today (d = 8 has one via cert8/towerbounds, and d = 6 via")
+    print("    stage cert6 as of 2026-08-08); the gap list and stage-2 candidates are")
+    print("    in arxiv/moonshots/QUDIT_BENCH.md.")
     print("V58 report PASS")
 
 STAGES = dict(inventory=stage_inventory, margins=stage_margins,
-              cert4bound=stage_cert4bound, towerbounds=stage_towerbounds,
+              cert4bound=stage_cert4bound, cert6=stage_cert6,
+              towerbounds=stage_towerbounds,
               ledger=stage_ledger, report=stage_report)
 
 def main():
     arg = sys.argv[1] if len(sys.argv) > 1 else "all"
     if arg == "all":
-        for name in ("inventory", "margins", "cert4bound", "towerbounds",
+        for name in ("inventory", "margins", "cert4bound", "cert6", "towerbounds",
                      "ledger", "report"):
             STAGES[name]()
         print("V58 PASS")

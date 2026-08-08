@@ -10,9 +10,16 @@
 #   quantum value 6 (every state - each context correlator is a scalar identity),
 #   deterministic bound 4 by exhaustion over ALL 4^9 = 262,144 assignments (and
 #   the same bound on the 32,768 spectra-constrained ones) - the program's first
-#   operator-witness bound above d=2. The Weyl certificates cert8/cert16 (values
-#   d/2 = 4/8 at d=8/16, m=2) remain exact COCYCLE obstructions with no derived
-#   bound (8^100-scale exhaustion is infeasible). The d=4 census's 61 facet classes (23,256
+#   operator-witness bound above d=2. (3) NEW, stage towerbounds: the same
+#   cos-functional on the cert8 contexts (Weyl d=8, m=2, Hilbert dim 64) is a
+#   calibrated witness with EXACT classical maximum 88 + sqrt2/2 (quantum 89 on
+#   every state): upper bound from the certificate's forced congruence
+#   sum lam_C delta_C == d/2 (mod d) via an exact min-plus DP in Q(sqrt2),
+#   attained by a pinned, fully re-verified, spectra-respecting assignment.  At
+#   cert16 (d=16, dim 256) the same DP cap 362 + cos(pi/8) holds but is PROVABLY
+#   not attained; kernel-certified exclusion refines it to <= 357 + 6cos(pi/8)
+#   and a pinned assignment attains 296 + 67cos(pi/8) - exact sandwich, exact
+#   maximum OPEN (labeled). The d=4 census's 61 facet classes (23,256
 #   facets; tier-2 sub-orbit: 21,504 exact {0,+-1}-lifts with integer bounds {6,7})
 #   are STATE-DEPENDENT witnesses (CF(rho)>0 <=> facet violated, V43). At single-qudit
 #   d=6,8,10,12 the program has KS-colorability obstructions only (V57); NO operator
@@ -37,8 +44,10 @@
 #   census vertices rebuilt from scratch). Caches are read ONLY
 #   (cert*_min.json, fiber16_ctxs.json, cert16_lambda.npy, d4_facet_classes.npz,
 #   d4_tier2_orbit_data.npz); no file is written or modified.
-# STAGES (CLI):  python3 qudit_bench.py [inventory|margins|cert4bound|ledger|report|all]
-#   (default: all). EXPECTED FINAL OUTPUT LINE:  V58 PASS
+# STAGES (CLI):  python3 qudit_bench.py
+#   [inventory|margins|cert4bound|towerbounds|ledger|report|all]
+#   (default: all). EXPECTED FINAL OUTPUT LINE:  V58 PASS  (~1 min: the
+#   towerbounds exclusion machinery dominates; all other stages are < 1 s)
 import sys, os, json, itertools
 from fractions import Fraction
 from collections import Counter
@@ -436,12 +445,17 @@ def stage_inventory():
             print("    |   paperB's cos-functional S=sum_C cos(2pi(s_hat_C - s(C))/d) on the")
             print("    |   six cert4 contexts has classical max 4 (exhaustive, exact) vs")
             print("    |   quantum value 6 -> a calibrated SIC operator witness at d=4.")
+        elif k == "cert8":
+            print("    | deterministic bound: 88 + sqrt2/2 EXACT - DERIVED IN THIS SCRIPT")
+            print("    |   (stage towerbounds): congruence-DP upper bound in Q(sqrt2) +")
+            print("    |   pinned spectra-respecting attaining assignment; quantum value 89")
+            print("    |   every state -> calibrated SIC witness, gap 1 - sqrt2/2.")
         else:
-            print("    | deterministic bound: NONE PINNED - this is an algebraic obstruction")
-            print("    |   certificate, NOT an inequality witness. paperB's cos-functional")
-            print("    |   S=sum_C cos(2pi(s_hat_C - s(C))/d) is stated with 'a classical bound")
-            print("    |   below the quantum value' as an EXISTENCE claim; no bound value is")
-            print("    |   computed anywhere in the repository for d >= 8. We do not invent one.")
+            print("    | deterministic bound: OPEN inside an EXACT sandwich - DERIVED IN")
+            print("    |   THIS SCRIPT (stage towerbounds): 296 + 67cos(pi/8) <= classical")
+            print("    |   max <= 357 + 6cos(pi/8) (quantum 363 every state); the DP cap")
+            print("    |   362 + cos(pi/8) is valid but provably NOT attained. The exact")
+            print("    |   maximum is not certified and is labeled OPEN, not papered over.")
         src = {"cert4": "cert4_min.json", "cert8": "cert8_min.json (verify_cert8.py)",
                "cert16": "fiber16_ctxs.json + cert16_lambda.npy (verify_cert16.py)"}[k]
         print(f"    | pinned: {src} | certified: RECOMPUTED HERE (exact monomial algebra)")
@@ -668,6 +682,581 @@ def stage_cert4bound():
     print("  assumptions (A1)-(A4) apply unchanged.")
     print("V58 cert4bound PASS")
 
+# ----------------------------------------------------------------------------------
+# towerbounds support 1: exact real-cyclotomic subfields Q(cos(2pi/d)), d = 8, 16.
+# ----------------------------------------------------------------------------------
+
+class _RealCyc:
+    """Exact arithmetic in K = Q(g), g = cos(2*pi/d).  d=8: g = sqrt2/2, minimal
+    polynomial x^2 - 1/2;  d=16: g = cos(pi/8), minimal polynomial x^4 - x^2 + 1/8
+    (both monic-scaled, irreducible: deg = phi(2d)/2... deg 2 resp. 4 = [Q(cos):Q]),
+    so the coefficient representation is FAITHFUL and equality is coefficient
+    identity.  Elements are Fraction-coefficient polynomials in g of degree < deg;
+    multiplication is reduced by the pinned rule for g^deg.  The SIGN of a nonzero
+    element is decided exactly: g is enclosed in a rational isolating interval
+    [lo, hi] (minimal-polynomial sign change at the endpoints is asserted; the
+    other real roots lie outside), the element is evaluated by rational interval
+    arithmetic, and the interval is bisected -- with exact minimal-polynomial signs
+    -- until the sign resolves; termination is guaranteed since a nonzero element
+    of a faithfully represented field is a nonzero real.  NO float enters any
+    decision path; floats appear only in .dec() decimal rendering."""
+    def __init__(self, name, red, pcoeffs, lo, hi):
+        self.name = name
+        self.n = len(red)
+        self.red = tuple(Fraction(c) for c in red)      # g^n = sum red[i] g^i
+        self.p = tuple(Fraction(c) for c in pcoeffs)    # minimal polynomial, monic
+        self.lo, self.hi = Fraction(lo), Fraction(hi)
+        assert self._psign(self.lo) < 0 < self._psign(self.hi), "isolating interval"
+        pows = [[Fraction(0)] * self.n for _ in range(2 * self.n - 1)]
+        for k in range(self.n):
+            pows[k][k] = Fraction(1)
+        for k in range(self.n, 2 * self.n - 1):
+            prev = pows[k - 1]
+            carry = prev[self.n - 1]
+            row = [Fraction(0)] + prev[:-1]
+            pows[k] = [row[i] + carry * self.red[i] for i in range(self.n)]
+        self.pows = pows
+        for _ in range(80):
+            self._refine()
+    def _psign(self, x):
+        v = Fraction(0)
+        for c in reversed(self.p):
+            v = v * x + c
+        return -1 if v < 0 else (1 if v > 0 else 0)
+    def _refine(self):
+        mid = (self.lo + self.hi) / 2
+        if self._psign(mid) < 0:
+            self.lo = mid
+        else:
+            self.hi = mid
+    def el(self, *coeffs):
+        c = [Fraction(x) for x in coeffs] + [Fraction(0)] * (self.n - len(coeffs))
+        return _RCElem(self, tuple(c[:self.n]))
+    def gen(self):
+        return self.el(0, 1)
+    def _bounds(self, c):
+        lo, hi = self.lo, self.hi
+        plo = [lo ** k for k in range(self.n)]
+        phi = [hi ** k for k in range(self.n)]
+        a = sum(ci * plo[i] if ci >= 0 else ci * phi[i] for i, ci in enumerate(c))
+        b = sum(ci * phi[i] if ci >= 0 else ci * plo[i] for i, ci in enumerate(c))
+        return a, b
+    def sign(self, c):
+        if all(x == 0 for x in c):
+            return 0
+        for _ in range(500):
+            a, b = self._bounds(c)
+            if a > 0:
+                return 1
+            if b < 0:
+                return -1
+            self._refine()
+        raise RuntimeError("sign undecided for a nonzero element (cannot happen)")
+    def enclose(self, c, eps):
+        while True:
+            a, b = self._bounds(c)
+            if b - a < eps:
+                return a, b
+            self._refine()
+
+class _RCElem:
+    __slots__ = ("F", "c")
+    def __init__(self, F, c):
+        self.F, self.c = F, c
+    def __add__(self, o):
+        return _RCElem(self.F, tuple(a + b for a, b in zip(self.c, o.c)))
+    def __sub__(self, o):
+        return _RCElem(self.F, tuple(a - b for a, b in zip(self.c, o.c)))
+    def __mul__(self, o):
+        F = self.F; n = F.n
+        prod = [Fraction(0)] * (2 * n - 1)
+        for i, a in enumerate(self.c):
+            if a == 0:
+                continue
+            for j, b in enumerate(o.c):
+                if b:
+                    prod[i + j] += a * b
+        out = [Fraction(0)] * n
+        for k, ck in enumerate(prod):
+            if ck:
+                row = F.pows[k]
+                for i in range(n):
+                    out[i] += ck * row[i]
+        return _RCElem(F, tuple(out))
+    def __eq__(self, o):
+        return self.c == o.c
+    def __lt__(self, o):
+        return self.F.sign(tuple(a - b for a, b in zip(self.c, o.c))) < 0
+    def __le__(self, o):
+        return not (o < self)
+    def __hash__(self):
+        return hash(self.c)
+    def dec(self, digits=12):
+        a, b = self.F.enclose(self.c, Fraction(1, 10 ** (digits + 2)))
+        return float((a + b) / 2)
+
+def _rc_costs(F, d):
+    """cos(2*pi*k/d) = T_k(g) (Chebyshev, exact recurrence in the field) and the
+    deficit costs 1 - cos(2*pi*k/d); self-checked: T_{d-k} = T_k, T_{d/2} = -1,
+    sum_k T_k = 0 (real part of the vanishing sum of all d-th roots of unity)."""
+    g = F.gen(); one = F.el(1)
+    T = [one, g]
+    for _ in range(2, d):
+        T.append(F.el(2) * g * T[-1] - T[-2])
+    for k in range(1, d):
+        assert T[k] == T[(d - k) % d] or k == (d - k) % d
+        assert T[k] == T[d - k]
+    assert T[d // 2] == F.el(-1)
+    tot = F.el(0)
+    for k in range(d):
+        tot = tot + T[k]
+    assert tot == F.el(0)
+    return T, [one - T[k] for k in range(d)]
+
+# ----------------------------------------------------------------------------------
+# towerbounds support 2: congruence DP, Smith solver mod 2^k (helper only),
+# verified left-kernel generators.
+# ----------------------------------------------------------------------------------
+
+def _dp_congruence_min(d, cost, lams, target):
+    """Exact min of sum_C cost[delta_C] over ALL deficit vectors delta in Z_d^n
+    with sum_C lam_C*delta_C == target (mod d).  Min-plus DP over residue classes
+    mod d; every comparison is exact (Fraction or _RCElem).  This minimizes over a
+    SUPERSET of the deficit vectors realizable by assignments, hence
+    n_C - result is a valid upper bound on the classical value S(g) for every g."""
+    tabs = {}
+    for lam in set(l % d for l in lams):
+        t = [None] * d
+        for delta in range(d):
+            r = (lam * delta) % d
+            c = cost[delta]
+            if t[r] is None or c < t[r]:
+                t[r] = c
+        tabs[lam] = t
+    dp = [None] * d
+    dp[0] = cost[0]
+    for lam in lams:
+        t = tabs[lam % d]
+        nd = [None] * d
+        for r0 in range(d):
+            v0 = dp[r0]
+            if v0 is None:
+                continue
+            for r1 in range(d):
+                c1 = t[r1]
+                if c1 is None:
+                    continue
+                r = (r0 + r1) % d
+                v = v0 + c1
+                if nd[r] is None or v < nd[r]:
+                    nd[r] = v
+        dp = nd
+    return dp[target % d]
+
+def _smith_mod_pow2(A, mod):
+    """U A V = D (diagonal 2^{v_i}) over Z_mod, mod a power of two; local-ring
+    Smith reduction with minimal-2-adic-valuation pivoting, deterministic.  Used
+    ONLY to produce candidate objects (kernel vectors); every produced object is
+    re-verified directly by the caller, so this routine's correctness is NOT
+    load-bearing for any certified claim."""
+    m, n = A.shape
+    k = mod.bit_length() - 1
+    valtab = np.array([k if x == 0 else (x & -x).bit_length() - 1
+                       for x in range(mod)], dtype=np.int64)
+    Ac = A.astype(np.int64) % mod
+    U = np.eye(m, dtype=np.int64); V = np.eye(n, dtype=np.int64)
+    r = 0; diag = []
+    while r < min(m, n):
+        sub = Ac[r:, r:]
+        if not sub.any():
+            break
+        vals = valtab[sub]
+        i, j = np.unravel_index(int(np.argmin(vals)), vals.shape)
+        v = int(vals[i, j]); i += r; j += r
+        Ac[[r, i]] = Ac[[i, r]]; U[[r, i]] = U[[i, r]]
+        Ac[:, [r, j]] = Ac[:, [j, r]]; V[:, [r, j]] = V[:, [j, r]]
+        uinv = pow(int(Ac[r, r]) >> v, -1, mod)
+        Ac[r] = (Ac[r] * uinv) % mod; U[r] = (U[r] * uinv) % mod
+        f = Ac[:, r] >> v; f[r] = 0
+        Ac = (Ac - np.outer(f, Ac[r])) % mod
+        U = (U - np.outer(f, U[r])) % mod
+        f2 = Ac[r] >> v; f2[r] = 0
+        V = (V - np.outer(V[:, r], f2)) % mod
+        Ac[r] = 0; Ac[r, r] = (1 << v) % mod
+        diag.append(v); r += 1
+    return U, V, diag, r
+
+def _left_kernel_gens(A, mod):
+    """Generators t of {t : t A == 0 (mod mod)} via Smith; EVERY returned row is
+    re-verified here by direct multiplication, so downstream infeasibility
+    certificates depend only on that direct check (not on Smith correctness).
+    Completeness of the generating set is NOT load-bearing anywhere below."""
+    m, n = A.shape
+    k = mod.bit_length() - 1
+    U, V, diag, r = _smith_mod_pow2(A, mod)
+    gens = [(U[i] * (1 << (k - v))) % mod for i, v in enumerate(diag) if v > 0]
+    gens += [U[i] % mod for i in range(r, m)]
+    G = np.array([g for g in gens if g.any()], dtype=np.int64)
+    assert not ((G @ A) % mod).any(), "left-kernel generator fails t A == 0"
+    return G
+
+# Pinned attaining assignments (omega-exponent per observable, sorted-observable
+# order, one hex digit each).  Found by deterministic offline search (Smith
+# particular solution + kernel-coset repair at d=8; simulated annealing at d=16);
+# NOTHING about how they were found is load-bearing: each is fully re-verified
+# below in exact arithmetic.
+_G8_ATTAIN_HEX = ("4632420335776536661625267511305066211216100727454446046610147160"
+                  "470344200121257432052475466065617604")
+_G16_ATTAIN_HEX = (
+    "a3a3a5b124b6544444bd3e23d454c64d1f751500b81ccaad1a2d7b317529fe3eb88a077eb13b"
+    "ebf69be5e0119f6ea72b20dd4b56aca8b7de0177bf8c68b9c2528c2821f760ceeeb9bd6ad596"
+    "5a6d9ba27acfec212d92477fc86c36faea9736449362d9d9598f43c31ce8676366c399a4c46b"
+    "d2d89c04d66808f66463aa2309bbe9063d5c5dcfccb9b0406999629946bde60b46770ddece16"
+    "5348cb8866648ea0fc49c3730c2ee69e6a4a99d9652404403328ff7a7")
+
+_TWB = None
+def towerbounds_certify():
+    """Calibrated-witness tower for the cos-functional S(g) = sum_C cos(2pi(s_hat_C
+    - s(C))/d) on the certificate contexts at d = 2 (PM), 4 (cert4), 8 (cert8),
+    16 (cert16); everything decided in exact arithmetic (integers, Fraction,
+    Q(sqrt2), Q(cos(pi/8))).
+    CLAIM.
+      (i) GENERALIZED CAP.  Each certificate carries weights lam_C with (a) the
+        multiplicity identity sum_C lam_C * mult_C(v) == 0 (mod d) for every
+        observable v -- equivalently lam^T A == 0 for the incidence matrix A --
+        and (b) sum_C lam_C s(C) == d/2 (mod d).  Hence for EVERY assignment
+        g in Z_d^{n_obs} (ambient; a fortiori spectra-constrained) the deficits
+        delta_C = s_hat_C - s(C) mod d obey the forced congruence
+            sum_C lam_C delta_C == -d/2 == d/2 (mod d),
+        and S(g) = n_C - sum_C (1 - cos(2pi delta_C/d)) <= n_C - K_d, where
+        K_d = min sum cost over the congruence class (exact min-plus DP over
+        residues mod d; a relaxation, since it ranges over ALL congruent deficit
+        vectors, so the bound direction is sound).  Values: K_2 = K_4 = 2
+        (reproducing the PM bound 4 = 6-2 and the cert4 bound 4 = 6-2 EXACTLY as
+        certified independently by exhaustion in pm_certify/cert4bound_certify),
+        K_8 = 1 - sqrt2/2, K_16 = 1 - cos(pi/8).
+      (ii) cert8 (89 contexts, 100 observables, Hilbert dim 64): the cap is
+        ATTAINED: the pinned assignment _G8_ATTAIN_HEX has exactly one deficit,
+        delta = 1 on a lam == 4 (mod 8) context, satisfies the congruence, AND
+        respects every observable's exact spectrum; so
+            classical max = 88 + sqrt2/2 (ambient AND spectra-constrained),
+        v_Q = 89 on every state, gap = 1 - sqrt2/2, eps* = (1 - sqrt2/2)/89.
+      (iii) cert16 (363 contexts, 361 observables, Hilbert dim 256): the cap
+        363 - K_16 = 362 + cos(pi/8) is a valid upper bound but PROVABLY NOT
+        attained; kernel-certified exclusion (below) gives the refined bound
+            classical max <= 357 + 6 cos(pi/8)  ~ 362.5433,
+        and the pinned assignment _G16_ATTAIN_HEX (67 deficits, all +-1) gives
+            classical max >= 296 + 67 cos(pi/8) ~ 357.8999  (ambient),
+        exact sandwich; the exact classical max is OPEN (labeled so), as is
+        spectra-constrained attainment of the lower end (the pinned assignment
+        violates 15 of the 361 exact spectra).
+    PROOF.
+      Field: _RealCyc represents Q(cos(2pi/d)) faithfully (irreducible minimal
+        polynomials x^2 - 1/2, x^4 - x^2 + 1/8); signs by exact interval
+        bisection; cos values by the Chebyshev recurrence with pinned
+        self-checks.  No float on any decision path.
+      Cap: lam^T A == 0 (mod d) and lam.s == d/2 (mod d) are re-verified here
+        directly from the certificate data; the congruence for arbitrary g is
+        then the linear identity lam.(A g) = (lam^T A).g == 0.  The DP is exact.
+      cert8 attainment: decode the hex, recompute all deficits, the congruence,
+        the exact cost, equality S = 89 - K_8, and membership of every value in
+        the observable's exact eigenphase set (eig_omega_set).
+      cert16 exclusion: rows t of a verified left-kernel family (39 Smith
+        generators + lam itself, each re-checked t A == 0 (mod 16)) certify a
+        deficit vector delta UNREALIZABLE whenever (t.(s + delta)) != 0 (mod 16)
+        -- elementary: A g = s + delta would force t.(s + delta) = (t A).g = 0.
+        COMPLETENESS LEMMA: with c_k = 1 - cos(2pi k/16), any deficit vector of
+        cost < 6c_1 has all deficits in {+-1, +-2} with at most one +-2 (exact
+        field inequalities 0 < c_1, 3c_1 < c_2, c_2 < 4c_1, 6c_1 < c_3 <= c_k
+        (3 <= k <= 13), c_2 = c_14, plus 2c_2 > 6c_1 from 3c_1 < c_2), so the
+        cost levels below 6c_1 are exactly {c_1, 2c_1, 3c_1, c_2, 4c_1,
+        c_2 + c_1, 5c_1, c_2 + 2c_1}; ALL patterns at each level are enumerated
+        (singles, pairs, triples, quadruples and single+quadruple by
+        meet-in-the-middle on kernel-residual signatures) and every one fails
+        the kernel test => every realizable deficit vector costs >= 6c_1.
+        Soundness needs only the direct t A == 0 checks, not kernel
+        completeness or Smith correctness.
+      cert16 lower end: decode the hex, recompute deficits/congruence, exact
+        cost 67(1 - cos(pi/8)), S = 296 + 67 cos(pi/8) <= the refined bound
+        (exact field comparison).
+      Cross-checks (floats, NEVER decisions): random-assignment sampling stays
+        below the bounds; decimal renderings agree with numpy cosines.
+    EXPECTED.  K_2 = K_4 = 2; bound8 = 88 + sqrt2/2 ~ 88.7071067812 attained;
+      cert16 sandwich [296 + 67cos(pi/8), 357 + 6cos(pi/8)] ~ [357.8999, 362.5433],
+      cap 362 + cos(pi/8) not attained; stage prints 'V58 towerbounds PASS'."""
+    global _TWB
+    if _TWB is not None:
+        return _TWB
+    pm = pm_certify()
+    c4b = cert4bound_certify()
+    ce = certs_certify()
+    # ---- fields and exact cost tables -------------------------------------------
+    F8 = _RealCyc("Q(sqrt2)", [Fraction(1, 2), 0], [Fraction(-1, 2), 0, 1],
+                  Fraction(7, 10), Fraction(3, 4))
+    F16 = _RealCyc("Q(cos(pi/8))", [Fraction(-1, 8), 0, 1, 0],
+                   [Fraction(1, 8), 0, -1, 0, 1], Fraction(9, 10), Fraction(19, 20))
+    COS8, COST8 = _rc_costs(F8, 8)
+    COS16, COST16 = _rc_costs(F16, 16)
+    assert COS8[1] == F8.gen() and COS16[1] == F16.gen()
+    # ---- (i) the cap at d = 2 and d = 4 reproduces the exhaustive bounds --------
+    K2 = _dp_congruence_min(2, [Fraction(0), Fraction(2)], [1] * 6, 1)
+    assert K2 == 2 and Fraction(6) - K2 == pm["bound"]
+    cost4 = [Fraction(1) - Fraction(c) for c in (1, 0, -1, 0)]
+    K4 = _dp_congruence_min(4, cost4, c4b["lams"], 2)
+    assert K4 == 2 and Fraction(6) - K4 == c4b["bound"]
+    # ---- cert8: data, forced congruence, cap, attainment ------------------------
+    d = 8
+    c8 = json.load(open("cert8_min.json"))
+    it8 = [([tuple(v) for v in it["ctx"]], int(it["lam"])) for it in c8["items"]]
+    s8 = np.array(ce["cert8"]["svals"], dtype=np.int64) % d
+    lam8 = np.array([l for _, l in it8], dtype=np.int64) % d
+    obs8 = sorted({v for C, _ in it8 for v in C})
+    oi8 = {v: k for k, v in enumerate(obs8)}
+    A8 = np.zeros((len(it8), len(obs8)), dtype=np.int64)
+    for r, (C, _) in enumerate(it8):
+        for v in C:
+            A8[r, oi8[v]] += 1
+    A8 %= d
+    assert not ((lam8 @ A8) % d).any(), "lam^T A == 0 (mod 8) [multiplicity identity]"
+    assert int((lam8 * s8).sum()) % d == d // 2, "lam.s == 4 (mod 8)"
+    assert (lam8 % d != 0).all()
+    K8 = _dp_congruence_min(d, COST8, [int(x) for x in lam8], d // 2)
+    assert K8 == F8.el(1) - F8.gen(), "K_8 = 1 - sqrt2/2"
+    bound8 = F8.el(89) - K8                       # 88 + sqrt2/2
+    assert bound8 == F8.el(88) + F8.gen()
+    g8 = np.array([int(ch, 16) for ch in _G8_ATTAIN_HEX], dtype=np.int64)
+    assert len(g8) == len(obs8) and (g8 < d).all()
+    d8v = (A8 @ g8 - s8) % d
+    nz8 = np.nonzero(d8v)[0]
+    assert len(nz8) == 1 and int(d8v[nz8[0]]) == 1 and int(lam8[nz8[0]]) % d == 4
+    assert int((lam8 * d8v).sum()) % d == d // 2   # forced congruence, instance check
+    S8att = F8.el(0)
+    for x in d8v:
+        S8att = S8att + COS8[int(x)]
+    assert S8att == bound8, "attainment: S(g8) = 88 + sqrt2/2 exactly"
+    W8 = weyl_builder(d, 2)
+    spec8 = {v: set(eig_omega_set(W8(v), d)) for v in obs8}
+    assert all(int(g8[oi8[v]]) in spec8[v] for v in obs8), "g8 respects exact spectra"
+    eps8 = _RCElem(F8, tuple(c / 89 for c in (F8.el(1) - F8.gen()).c))
+    # float cross-check (NOT a decision path): random assignments stay below bound
+    rng = np.random.default_rng(58)
+    Sf8 = np.cos(2 * np.pi * ((rng.integers(0, d, size=(20000, len(obs8))) @ A8.T
+                               - s8) % d) / d).sum(axis=1)
+    assert Sf8.max() <= bound8.dec() + 1e-6
+    # ---- cert16: data, forced congruence, cap ----------------------------------
+    D = 16
+    ctxs = [[tuple(v) for v in C] for C in json.load(open("fiber16_ctxs.json"))]
+    lamv = np.load("cert16_lambda.npy")
+    it16 = [(ctxs[i], int(lamv[i]) % D) for i in range(len(ctxs)) if int(lamv[i]) % D]
+    nC = len(it16)
+    s16 = np.array(ce["cert16"]["svals"], dtype=np.int64) % D
+    lam16 = np.array([l for _, l in it16], dtype=np.int64) % D
+    obs16 = sorted({v for C, _ in it16 for v in C})
+    oi16 = {v: k for k, v in enumerate(obs16)}
+    A16 = np.zeros((nC, len(obs16)), dtype=np.int64)
+    for r, (C, _) in enumerate(it16):
+        for v in C:
+            A16[r, oi16[v]] += 1
+    A16 %= D
+    assert nC == 363 and len(obs16) == 361
+    assert not ((lam16 @ A16) % D).any(), "lam^T A == 0 (mod 16)"
+    assert int((lam16 * s16).sum()) % D == D // 2, "lam.s == 8 (mod 16)"
+    K16 = _dp_congruence_min(D, COST16, [int(x) for x in lam16], D // 2)
+    assert K16 == F16.el(1) - F16.gen(), "K_16 = 1 - cos(pi/8)"
+    cap16 = F16.el(363) - K16                     # 362 + cos(pi/8)
+    # ---- cert16: completeness-lemma inequalities (exact field signs) ------------
+    c1, c2, c3 = COST16[1], COST16[2], COST16[3]
+    zero16 = F16.el(0)
+    three_c1 = c1 + c1 + c1
+    four_c1 = three_c1 + c1
+    six_c1 = four_c1 + c1 + c1
+    assert zero16 < c1 and three_c1 < c2 and c2 < four_c1 and six_c1 < c3
+    assert six_c1 < c2 + c2                       # follows from 3c1 < c2; asserted
+    for k in range(3, 14):
+        assert c3 <= COST16[k]
+    assert COST16[14] == c2 and COST16[15] == c1
+    # ---- cert16: verified kernel rows and exclusion of all levels < 6c1 ---------
+    Kg = _left_kernel_gens(A16, D)                # each row re-verified t A == 0
+    assert Kg.shape[0] == 39
+    Kr = np.vstack([Kg, lam16[None, :]]) % D      # lam adjoined (also verified)
+    assert not ((Kr @ A16) % D).any()
+    Ks = (Kr @ s16) % D
+    nR = Kr.shape[0]
+    # residual of a candidate deficit pattern: rows of Ks + Kr.delta; realizable
+    # => all zero.  Meet-in-the-middle machinery on byte signatures:
+    sing = []; smeta = []
+    for i in range(nC):
+        col = Kr[:, i] % D
+        for e in (1, D - 1):
+            sing.append((e * col) % D); smeta.append((i, e))
+    sing = np.array(sing, dtype=np.int64)
+    nS = len(smeta)
+    def _by(vs):
+        return np.ascontiguousarray(vs.astype(np.uint8)).tobytes()
+    # level c1 and level c2 (singles, deficit +-1 / +-2)
+    n_l1 = sum(1 for a in range(nS)
+               if not ((Ks + sing[a]) % D).any())
+    n_lc2 = sum(1 for a in range(nS)
+                if not ((Ks + 2 * sing[a]) % D).any())
+    # pairs of +-1 on distinct contexts (i < j)
+    pairs_v = []; pairs_m = []
+    for a in range(nS):
+        i, _ = smeta[a]
+        for b in range(a + 1, nS):
+            j, _ = smeta[b]
+            if j > i:
+                pairs_v.append((sing[a] + sing[b]) % D); pairs_m.append((a, b))
+    pairs_v = np.array(pairs_v, dtype=np.int64)
+    n_l2 = int((np.abs((Ks[None, :] + pairs_v) % D).sum(axis=1) == 0).sum())
+    byvec = {}
+    for x in range(len(pairs_m)):
+        byvec.setdefault(_by(pairs_v[x]), []).append(x)
+    # triples of +-1: pair + single lookup (complete: any i<j<k splits as
+    # {i,j} + {k})
+    sdict = {}
+    for a in range(nS):
+        sdict.setdefault(_by(sing[a]), []).append(a)
+    n_l3 = 0
+    for x in range(len(pairs_m)):
+        need = _by((-Ks - pairs_v[x]) % D)
+        for a in sdict.get(need, []):
+            if smeta[a][0] > max(smeta[pairs_m[x][0]][0], smeta[pairs_m[x][1]][0]):
+                n_l3 += 1
+    # quadruples of +-1: pair + pair (complete: i<j<k<l splits as {i,j}+{k,l})
+    n_l4 = 0
+    for x in range(len(pairs_m)):
+        need = _by((-Ks - pairs_v[x]) % D)
+        jmax = smeta[pairs_m[x][1]][0]
+        for y in byvec.get(need, []):
+            if smeta[pairs_m[y][0]][0] > jmax:
+                n_l4 += 1
+    # c2 + c1: one +-2 and one +-1 on distinct contexts
+    n_l21 = 0
+    for a in range(nS):
+        base = (Ks + 2 * sing[a]) % D
+        for b in sdict.get(_by((-base) % D), []):
+            if smeta[b][0] != smeta[a][0]:
+                n_l21 += 1
+    # c2 + 2c1: one +-2 and a +-1 pair on distinct contexts
+    n_l22 = 0
+    for a in range(nS):
+        base = (Ks + 2 * sing[a]) % D
+        for y in byvec.get(_by((-base) % D), []):
+            if smeta[a][0] not in (smeta[pairs_m[y][0]][0], smeta[pairs_m[y][1]][0]):
+                n_l22 += 1
+    # 5 x (+-1): single + (pair + pair), complete since every 5-set splits so;
+    # raw vector matches counted (a superset of genuine patterns) -- must be 0.
+    Pu = np.ascontiguousarray(pairs_v.astype(np.uint8))
+    Pvoid = Pu.view("V%d" % nR).ravel()
+    order = np.argsort(Pvoid)
+    Psort = Pvoid[order]
+    n_l5 = 0
+    for a in range(nS):
+        W = ((-Ks - sing[a])[None, :] - pairs_v) % D
+        Wv = np.ascontiguousarray(W.astype(np.uint8)).view("V%d" % nR).ravel()
+        pos = np.clip(np.searchsorted(Psort, Wv), 0, len(Psort) - 1)
+        n_l5 += int((Psort[pos] == Wv).sum())
+    excl = dict(l1=n_l1, l2=n_l2, l3=n_l3, lc2=n_lc2, l4=n_l4,
+                l21=n_l21, l5=n_l5, l22=n_l22)
+    assert all(v == 0 for v in excl.values()), ("exclusion levels not empty", excl)
+    ub16 = F16.el(363) - six_c1                   # 357 + 6 cos(pi/8)
+    assert ub16 == F16.el(357, 6)
+    # ---- cert16: pinned attained assignment (ambient) ---------------------------
+    g16 = np.array([int(ch, 16) for ch in _G16_ATTAIN_HEX], dtype=np.int64)
+    assert len(g16) == len(obs16) and (g16 < D).all()
+    d16v = (A16 @ g16 - s16) % D
+    assert set(int(x) for x in np.unique(d16v)) <= {0, 1, 15}
+    n_att = int((d16v != 0).sum())
+    assert n_att == 67
+    assert int((lam16 * d16v).sum()) % D == D // 2
+    S16att = F16.el(0)
+    for x in d16v:
+        S16att = S16att + COS16[int(x)]
+    assert S16att == F16.el(296, 67), "S(g16) = 296 + 67 cos(pi/8) exactly"
+    assert S16att < ub16 and F16.el(0) < S16att
+    W16 = weyl_builder(D, 2)
+    spec16 = {v: set(eig_omega_set(W16(v), D)) for v in obs16}
+    n_specviol = sum(1 for v in obs16 if int(g16[oi16[v]]) not in spec16[v])
+    assert n_specviol == 15                       # pinned; constrained attainment OPEN
+    rng = np.random.default_rng(1658)
+    Sf16 = np.cos(2 * np.pi * ((rng.integers(0, D, size=(4000, len(obs16))) @ A16.T
+                                - s16) % D) / D).sum(axis=1)
+    assert Sf16.max() <= ub16.dec() + 1e-6
+    # ---- assemble ---------------------------------------------------------------
+    eps16_lo = _RCElem(F16, tuple(c / 363 for c in six_c1.c))
+    eps16_hi = _RCElem(F16, tuple(c / 363 for c in (F16.el(363) - S16att).c))
+    _TWB = dict(
+        K2=K2, K4=K4,
+        K8=K8, bound8=bound8, eps8=eps8, n8=len(it8), spec8_ok=True,
+        cap16=cap16, ub16=ub16, lb16=S16att, K16=K16, n16=nC, excl=excl,
+        n_kernel_rows=nR, n_att16=n_att, n_specviol16=n_specviol,
+        eps16_lo=eps16_lo, eps16_hi=eps16_hi,
+        rand8_max=float(Sf8.max()), rand16_max=float(Sf16.max()))
+    return _TWB
+
+def stage_towerbounds():
+    print("=" * 78)
+    print("V58 STAGE towerbounds - calibrated-witness tower for the certificate")
+    print("  cos-functionals at d = 2, 4, 8, 16 (exact real-cyclotomic arithmetic)")
+    print("=" * 78)
+    t = towerbounds_certify()
+    print("[generalized cap] each certificate's weights lam satisfy lam^T A == 0")
+    print("  (mod d) (multiplicity identity, re-verified from the data) and")
+    print("  lam.s == d/2 (mod d); hence EVERY assignment's deficits delta obey the")
+    print("  forced congruence sum lam_C delta_C == d/2 (mod d), and")
+    print("    S(g) <= n_C - K_d,   K_d = exact min-plus DP over the congruence")
+    print("  class of the total deficit cost sum (1 - cos(2pi delta/d)).  The DP")
+    print("  ranges over a SUPERSET of realizable deficit vectors (upper-bound")
+    print("  direction sound); tightness needs an attaining assignment.")
+    print("  Deficit costs live in Q(sqrt2) (d=8) / Q(cos(pi/8)) (d=16): compared")
+    print("  EXACTLY (faithful coefficient representation + interval bisection with")
+    print("  rational endpoints); floats appear only in decimal rendering.")
+    print("-" * 78)
+    print("rung | n_C | v_Q (every state) | classical bound | attained | eps* = 1 - bound/v_Q")
+    print("-" * 78)
+    print(f"d=2  PM     |   6 | 6 | 4 = 6 - K_2, K_2 = {t['K2']} | YES (exhaustive, 512) | 1/3")
+    print(f"d=4  cert4  |   6 | 6 | 4 = 6 - K_4, K_4 = {t['K4']} | YES (exhaustive, 4^9) | 1/3")
+    print("       (both reproduce the independently certified exhaustive bounds -")
+    print("        the DP cap is TIGHT at d = 2, 4; cross-check, not new content)")
+    print(f"d=8  cert8  |  89 | 89 | 88 + sqrt2/2 = {t['bound8'].dec():.12f} EXACT | YES | "
+          f"(1-sqrt2/2)/89")
+    print(f"       eps* = {t['eps8'].dec():.12f}; gap = 1 - sqrt2/2 = {t['K8'].dec():.12f}")
+    print("       attainment: pinned assignment (_G8_ATTAIN_HEX) re-verified: single")
+    print("       deficit delta=1 on a lam==4 context, congruence holds, exact cost")
+    print("       1 - sqrt2/2, AND all 100 values lie in the exact spectra ->")
+    print("       classical max = 88 + sqrt2/2 on BOTH the ambient Z_8^100 and the")
+    print("       spectra-constrained space.  v_mixed = v_Q = 89 (scalar operator")
+    print(f"       identities).  Float cross-check: 20,000 random assignments, max "
+          f"S = {t['rand8_max']:.4f}.")
+    print(f"d=16 cert16 | 363 | 363 | OPEN, exact sandwich | lower end only | in "
+          f"[{t['eps16_lo'].dec():.7f}, {t['eps16_hi'].dec():.7f}]")
+    print(f"       cap (DP): 362 + cos(pi/8) = {t['cap16'].dec():.12f} - valid but NOT")
+    print("       attained: all 110 cost-optimal deficit patterns carry a kernel")
+    print("       infeasibility certificate (a verified row t, tA==0, t.(s+delta)!=0).")
+    print(f"       refined upper bound: 357 + 6cos(pi/8) = {t['ub16'].dec():.12f} -")
+    print(f"       kernel-certified exclusion of ALL {sum(1 for _ in t['excl'])} cost levels below")
+    print("       6(1 - cos(pi/8)) (completeness lemma via exact field inequalities;")
+    print(f"       candidate counts surviving the kernel test: {t['excl']} - all 0;")
+    print(f"       {t['n_kernel_rows']} verified kernel rows).")
+    print(f"       attained lower bound: 296 + 67cos(pi/8) = {t['lb16'].dec():.12f} -")
+    print(f"       pinned assignment (_G16_ATTAIN_HEX), {t['n_att16']} deficits all +-1,")
+    print("       re-verified exactly.  AMBIENT only: it violates the exact spectra")
+    print(f"       at {t['n_specviol16']} of 361 observables; spectra-constrained attainment OPEN")
+    print("       (the upper bounds apply there a fortiori).  v_mixed = v_Q = 363.")
+    print(f"       Float cross-check: 4,000 random assignments, max S = {t['rand16_max']:.4f}.")
+    print("-" * 78)
+    print("[honesty] What is NOT claimed: an exact classical maximum at d=16 (OPEN")
+    print("  inside the sandwich above); spectra-constrained attainment at d=16;")
+    print("  any hardware calibration point at d = 4, 8, 16 (none exists; none")
+    print("  invented).  The d=8 witness constants are fully certified: quantum 89")
+    print("  (every state), classical 88 + sqrt2/2, gap 1 - sqrt2/2 ~ 0.2929,")
+    print("  visibility threshold eta* = bound/v_Q, eps* ~ 0.00329 - a thin but")
+    print("  strict and EXACT quantum-classical separation, stated as-is.")
+    print("[protocol caveat - as cert4bound] the bound is operational only under")
+    print("  physically separate readout of a context's observables; ledger stage")
+    print("  assumptions (A1)-(A4) apply unchanged.")
+    print("V58 towerbounds PASS")
+
 def stage_ledger():
     print("=" * 78)
     print("V58 STAGE ledger - compatibility-assumption ledger (sequential benchmarks)")
@@ -730,7 +1319,10 @@ def stage_report():
     print("    in float-free arithmetic; for cert4 the stage cert4bound derives the")
     print("    calibrated inequality exactly (quantum 6 every state, classical bound 4")
     print("    by full 4^9 exhaustion, eps* = 1/3) - the first operator-witness bound")
-    print("    above d=2 in the program.")
+    print("    above d=2 in the program; and stage towerbounds extends the tower:")
+    print("    cert8's classical maximum 88 + sqrt2/2 EXACT (quantum 89, attained,")
+    print("    spectra-respecting), cert16 sandwiched EXACTLY in")
+    print("    [296 + 67cos(pi/8), 357 + 6cos(pi/8)] with the exact maximum OPEN.")
     print("WHAT THIS SUITE IS NOT:")
     print("  - NOT self-testing: our own V57 shows the program's KS cores are NON-RIGID")
     print("    at every rung d=4..12, so configuration self-testing claims from these")
@@ -742,17 +1334,19 @@ def stage_report():
     print("  - NOT a foundational test of quantum mechanics, and the ibm_fez S = 4.6125")
     print("    is a calibration point for the benchmarking pipeline, never a result.")
     print("  - No operator witness with a deterministic bound exists in this program at")
-    print("    d = 6..12 today; the gap list and stage-2 candidates are in")
-    print("    arxiv/moonshots/QUDIT_BENCH.md.")
+    print("    d = 6, 10, 12 today (d = 8 now has one via cert8/towerbounds); the gap")
+    print("    list and stage-2 candidates are in arxiv/moonshots/QUDIT_BENCH.md.")
     print("V58 report PASS")
 
 STAGES = dict(inventory=stage_inventory, margins=stage_margins,
-              cert4bound=stage_cert4bound, ledger=stage_ledger, report=stage_report)
+              cert4bound=stage_cert4bound, towerbounds=stage_towerbounds,
+              ledger=stage_ledger, report=stage_report)
 
 def main():
     arg = sys.argv[1] if len(sys.argv) > 1 else "all"
     if arg == "all":
-        for name in ("inventory", "margins", "cert4bound", "ledger", "report"):
+        for name in ("inventory", "margins", "cert4bound", "towerbounds",
+                     "ledger", "report"):
             STAGES[name]()
         print("V58 PASS")
     elif arg in STAGES:

@@ -17,9 +17,15 @@
 #   sum lam_C delta_C == d/2 (mod d) via an exact min-plus DP in Q(sqrt2),
 #   attained by a pinned, fully re-verified, spectra-respecting assignment.  At
 #   cert16 (d=16, dim 256) the same DP cap 362 + cos(pi/8) holds but is PROVABLY
-#   not attained; kernel-certified exclusion refines it to <= 357 + 6cos(pi/8)
-#   and a pinned assignment attains 296 + 67cos(pi/8) - exact sandwich, exact
-#   maximum OPEN (labeled). (4) NEW, stage cert6: canonical d=6 certificate
+#   not attained; kernel-certified exclusion refines it to <= 357 + 6cos(pi/8),
+#   and V60's pinned degree-2 attainer (imported read-only from
+#   contextuality_degree.py and fully re-verified here: two deficits
+#   delta = 8 = d/2, ALL 361 exact spectra respected) attains S = 359 EXACTLY -
+#   exact sandwich 359 <= max <= 357 + 6cos(pi/8), lower end attained on BOTH
+#   the ambient and spectra-constrained spaces, exact maximum OPEN (labeled);
+#   the syndrome group Z_16^363/Im(A) of the coset minimum-weight problem has
+#   order EXACTLY 2^144 = 16^36 (verified Smith form, U and V units mod 16).
+#   (4) NEW, stage cert6: canonical d=6 certificate
 #   (cert6_min.json: the PM x3 closed-triple family at m=2, Hilbert dim 36, six
 #   contexts, lam=(1,1,1,5,5,5), value 3 = d/2) with EXACT calibrated bounds:
 #   quantum 6 on every state; ambient classical max 9/2 (full 6^9 exhaustion;
@@ -477,8 +483,10 @@ def stage_inventory():
             print("    |   every state -> calibrated SIC witness, gap 1 - sqrt2/2.")
         else:
             print("    | deterministic bound: OPEN inside an EXACT sandwich - DERIVED IN")
-            print("    |   THIS SCRIPT (stage towerbounds): 296 + 67cos(pi/8) <= classical")
-            print("    |   max <= 357 + 6cos(pi/8) (quantum 363 every state); the DP cap")
+            print("    |   THIS SCRIPT (stage towerbounds): 359 <= classical max <=")
+            print("    |   357 + 6cos(pi/8) (quantum 363 every state); the lower end 359")
+            print("    |   is attained by V60's spectra-respecting degree-2 attainer")
+            print("    |   (re-verified here) on BOTH assignment spaces; the DP cap")
             print("    |   362 + cos(pi/8) is valid but provably NOT attained. The exact")
             print("    |   maximum is not certified and is labeled OPEN, not papered over.")
         src = {"cert4": "cert4_min.json", "cert6": "cert6_min.json",
@@ -1169,6 +1177,30 @@ def _left_kernel_gens(A, mod):
     assert not ((G @ A) % mod).any(), "left-kernel generator fails t A == 0"
     return G
 
+def _gf2_rank(M):
+    """Exact GF(2) rank by Gaussian elimination (numpy uint8 xor).  A square
+    integer matrix is a unit mod 2^k iff its determinant is odd iff it has full
+    GF(2) rank -- used to certify the Smith transforms U, V as invertible."""
+    M = (M % 2).astype(np.uint8).copy()
+    n, m = M.shape
+    r = 0
+    for c in range(m):
+        piv = None
+        for i in range(r, n):
+            if M[i, c]:
+                piv = i
+                break
+        if piv is None:
+            continue
+        M[[r, piv]] = M[[piv, r]]
+        rows = np.nonzero(M[:, c])[0]
+        rows = rows[rows != r]
+        M[rows] ^= M[r]
+        r += 1
+        if r == n:
+            break
+    return r
+
 # Pinned attaining assignments (omega-exponent per observable, sorted-observable
 # order, one hex digit each).  Found by deterministic offline search (Smith
 # particular solution + kernel-coset repair at d=8; simulated annealing at d=16);
@@ -1214,11 +1246,23 @@ def towerbounds_certify():
         363 - K_16 = 362 + cos(pi/8) is a valid upper bound but PROVABLY NOT
         attained; kernel-certified exclusion (below) gives the refined bound
             classical max <= 357 + 6 cos(pi/8)  ~ 362.5433,
-        and the pinned assignment _G16_ATTAIN_HEX (67 deficits, all +-1) gives
-            classical max >= 296 + 67 cos(pi/8) ~ 357.8999  (ambient),
-        exact sandwich; the exact classical max is OPEN (labeled so), as is
-        spectra-constrained attainment of the lower end (the pinned assignment
-        violates 15 of the 361 exact spectra).
+        and V60's pinned degree-2 attainer _G16_DEG_ATTAIN_HEX (imported
+        read-only from contextuality_degree.py; V60 is not modified) is fully
+        re-verified here -- exactly two deficits, both delta = 8 = d/2, on
+        contexts 16 and 68, forced congruence instance, and ALL 361 values in
+        the exact spectra -- giving
+            classical max >= 363 - 2(1 - cos pi) = 359  EXACTLY,
+        on BOTH the ambient and the spectra-constrained spaces.  This
+        supersedes the ambient-only pinned _G16_ATTAIN_HEX (67 deficits, all
+        +-1, S = 296 + 67 cos(pi/8) ~ 357.8999, violating 15 exact spectra),
+        which is still re-verified.  Exact sandwich
+            359 <= classical max <= 357 + 6 cos(pi/8);
+        the exact classical max is OPEN (labeled so).  Also certified: the
+        syndrome group Z_16^363 / Im(A) of the coset minimum-weight problem
+        has order EXACTLY 2^144 = 16^36 (structure Z_2^4 x Z_16^35), via a
+        directly verified Smith identity U A V = D with U, V units mod 16
+        (full GF(2) rank) -- the exact size of the search space that keeps
+        the maximum open.
     PROOF.
       Field: _RealCyc represents Q(cos(2pi/d)) faithfully (irreducible minimal
         polynomials x^2 - 1/2, x^4 - x^2 + 1/8); signs by exact interval
@@ -1245,14 +1289,20 @@ def towerbounds_certify():
         the kernel test => every realizable deficit vector costs >= 6c_1.
         Soundness needs only the direct t A == 0 checks, not kernel
         completeness or Smith correctness.
-      cert16 lower end: decode the hex, recompute deficits/congruence, exact
-        cost 67(1 - cos(pi/8)), S = 296 + 67 cos(pi/8) <= the refined bound
-        (exact field comparison).
+      cert16 lower end: decode each hex, recompute deficits/congruence, exact
+        costs (67(1 - cos(pi/8)) resp. 2(1 - cos pi) = 4), S values 296 +
+        67 cos(pi/8) < 359 <= the refined bound (exact field comparisons);
+        spectra membership of the degree attainer checked entry by entry.
+      cert16 syndrome group: U A V = D re-multiplied and compared entry by
+        entry mod 16; U, V certified units by full GF(2) rank; the order
+        2^{4*363 - sum(4 - v_i)} then follows from |Im A| = |Im D|.
       Cross-checks (floats, NEVER decisions): random-assignment sampling stays
         below the bounds; decimal renderings agree with numpy cosines.
     EXPECTED.  K_2 = K_4 = 2; bound8 = 88 + sqrt2/2 ~ 88.7071067812 attained;
-      cert16 sandwich [296 + 67cos(pi/8), 357 + 6cos(pi/8)] ~ [357.8999, 362.5433],
-      cap 362 + cos(pi/8) not attained; stage prints 'V58 towerbounds PASS'."""
+      cert16 sandwich [359, 357 + 6cos(pi/8)] ~ [359, 362.5433] (lower end
+      integer, attained spectra-respectingly via V60's degree attainer), cap
+      362 + cos(pi/8) not attained; syndrome-group order 2^144 = 16^36;
+      stage prints 'V58 towerbounds PASS'."""
     global _TWB
     if _TWB is not None:
         return _TWB
@@ -1446,19 +1496,58 @@ def towerbounds_certify():
     W16 = weyl_builder(D, 2)
     spec16 = {v: set(eig_omega_set(W16(v), D)) for v in obs16}
     n_specviol = sum(1 for v in obs16 if int(g16[oi16[v]]) not in spec16[v])
-    assert n_specviol == 15                       # pinned; constrained attainment OPEN
+    assert n_specviol == 15          # pinned; superseded by the V60 attainer below
+    # ---- cert16: improved lower end via V60's pinned degree-2 attainer ----------
+    # contextuality_degree.py (V60) proves deg(cert16) = 2 with spectra-
+    # respecting attainers; its pinned hex is imported READ-ONLY (V60 is not
+    # modified) and fully re-verified here in exact arithmetic.
+    from contextuality_degree import _G16_DEG_ATTAIN_HEX
+    g16d = np.array([int(ch, 16) for ch in _G16_DEG_ATTAIN_HEX], dtype=np.int64)
+    assert len(g16d) == len(obs16) and (g16d < D).all()
+    d16d = (A16 @ g16d - s16) % D
+    nzd = np.nonzero(d16d)[0]
+    assert [(int(i), int(d16d[i])) for i in nzd] == [(16, 8), (68, 8)], \
+        "V60 degree attainer: exactly two deficits, both delta = 8 = d/2"
+    assert int((lam16 * d16d).sum()) % D == D // 2     # forced congruence, instance
+    assert all(int(g16d[oi16[v]]) in spec16[v] for v in obs16), \
+        "V60 degree attainer respects ALL 361 exact spectra"
+    S16deg = F16.el(0)
+    for x in d16d:
+        S16deg = S16deg + COS16[int(x)]
+    assert S16deg == F16.el(359), "S = 363 - 2(1 - cos pi) = 359 exactly"
+    assert S16att < S16deg, "359 improves 296 + 67cos(pi/8) (exact field check)"
+    assert S16deg < ub16, "sandwich stays consistent: 359 < 357 + 6cos(pi/8)"
+    # ---- cert16: exact syndrome-group order (why the maximum stays OPEN) --------
+    # The coset minimum-weight problem lives in Z_16^363 / Im(A).  Certified:
+    # U A V = D (diagonal 2^{v_i}) with U, V units mod 16 (full GF(2) rank
+    # <=> odd determinant <=> invertible mod 16), each entry of U A V compared
+    # to D directly, so |Im A| = |Im D| = prod 2^{4-v_i} and the syndrome
+    # group has order 2^{4*363 - sum(4-v_i)} EXACTLY.  Smith correctness is
+    # not assumed: the identity is re-multiplied and checked entry by entry.
+    Us, Vs, diag16, rank16 = _smith_mod_pow2(A16.copy(), D)
+    Dm16 = (Us @ A16 @ Vs) % D
+    for i in range(nC):
+        row_expect = np.zeros(len(obs16), dtype=np.int64)
+        if i < rank16:
+            row_expect[i] = (1 << diag16[i]) % D
+        assert (Dm16[i] == row_expect).all(), "U A V = D fails at row %d" % i
+    assert _gf2_rank(Us) == nC and _gf2_rank(Vs) == len(obs16), "U, V units mod 16"
+    assert rank16 == 328 and sorted(Counter(diag16).items()) == [(0, 324), (1, 4)]
+    syn_log2 = 4 * nC - (4 * rank16 - sum(diag16))
+    assert syn_log2 == 144                        # |Z_16^363 / Im A| = 2^144 = 16^36
     rng = np.random.default_rng(1658)
     Sf16 = np.cos(2 * np.pi * ((rng.integers(0, D, size=(4000, len(obs16))) @ A16.T
                                 - s16) % D) / D).sum(axis=1)
     assert Sf16.max() <= ub16.dec() + 1e-6
     # ---- assemble ---------------------------------------------------------------
     eps16_lo = _RCElem(F16, tuple(c / 363 for c in six_c1.c))
-    eps16_hi = _RCElem(F16, tuple(c / 363 for c in (F16.el(363) - S16att).c))
+    eps16_hi = Fraction(4, 363)                   # 1 - 359/363, exact rational
     _TWB = dict(
         K2=K2, K4=K4,
         K8=K8, bound8=bound8, eps8=eps8, n8=len(it8), spec8_ok=True,
-        cap16=cap16, ub16=ub16, lb16=S16att, K16=K16, n16=nC, excl=excl,
-        n_kernel_rows=nR, n_att16=n_att, n_specviol16=n_specviol,
+        cap16=cap16, ub16=ub16, lb16=S16att, lb16_deg=S16deg, K16=K16, n16=nC,
+        excl=excl, n_kernel_rows=nR, n_att16=n_att, n_specviol16=n_specviol,
+        syn_log2=syn_log2, syn_rank=rank16, syn_diag=dict(Counter(diag16)),
         eps16_lo=eps16_lo, eps16_hi=eps16_hi,
         rand8_max=float(Sf8.max()), rand16_max=float(Sf16.max()))
     return _TWB
@@ -1497,8 +1586,8 @@ def stage_towerbounds():
     print("       spectra-constrained space.  v_mixed = v_Q = 89 (scalar operator")
     print(f"       identities).  Float cross-check: 20,000 random assignments, max "
           f"S = {t['rand8_max']:.4f}.")
-    print(f"d=16 cert16 | 363 | 363 | OPEN, exact sandwich | lower end only | in "
-          f"[{t['eps16_lo'].dec():.7f}, {t['eps16_hi'].dec():.7f}]")
+    print(f"d=16 cert16 | 363 | 363 | OPEN, exact sandwich | lower end attained | in "
+          f"[{t['eps16_lo'].dec():.7f}, {float(t['eps16_hi']):.7f}]")
     print(f"       cap (DP): 362 + cos(pi/8) = {t['cap16'].dec():.12f} - valid but NOT")
     print("       attained: all 110 cost-optimal deficit patterns carry a kernel")
     print("       infeasibility certificate (a verified row t, tA==0, t.(s+delta)!=0).")
@@ -1507,15 +1596,29 @@ def stage_towerbounds():
     print("       6(1 - cos(pi/8)) (completeness lemma via exact field inequalities;")
     print(f"       candidate counts surviving the kernel test: {t['excl']} - all 0;")
     print(f"       {t['n_kernel_rows']} verified kernel rows).")
-    print(f"       attained lower bound: 296 + 67cos(pi/8) = {t['lb16'].dec():.12f} -")
-    print(f"       pinned assignment (_G16_ATTAIN_HEX), {t['n_att16']} deficits all +-1,")
-    print("       re-verified exactly.  AMBIENT only: it violates the exact spectra")
-    print(f"       at {t['n_specviol16']} of 361 observables; spectra-constrained attainment OPEN")
-    print("       (the upper bounds apply there a fortiori).  v_mixed = v_Q = 363.")
+    print(f"       attained lower bound: 359 = 363 - 2(1 - cos pi) EXACT (an integer) -")
+    print("       V60's pinned degree-2 attainer (_G16_DEG_ATTAIN_HEX, imported")
+    print("       read-only from contextuality_degree.py), re-verified here: two")
+    print("       deficits delta = 8 = d/2 on contexts 16 and 68, forced congruence,")
+    print("       and ALL 361 values in the exact spectra -> the sandwich")
+    print("           359 <= classical max <= 357 + 6cos(pi/8)")
+    print("       holds with its lower end ATTAINED on BOTH the ambient and the")
+    print("       spectra-constrained spaces.  (The earlier pinned _G16_ATTAIN_HEX,")
+    print(f"       {t['n_att16']} deficits all +-1, S = 296 + 67cos(pi/8) = "
+          f"{t['lb16'].dec():.6f},")
+    print(f"       violating {t['n_specviol16']} of 361 exact spectra, is still re-verified but is")
+    print("       superseded: 296 + 67cos(pi/8) < 359, exact field comparison.)")
+    print("       v_mixed = v_Q = 363.")
+    print(f"       syndrome group of the coset problem: |Z_16^363 / Im A| = 2^{t['syn_log2']}")
+    print("       = 16^36 EXACTLY (structure Z_2^4 x Z_16^35; Smith identity U A V = D")
+    print(f"       re-multiplied entry by entry, U and V certified units mod 16 by full")
+    print(f"       GF(2) rank; rank {t['syn_rank']}, valuation counts {t['syn_diag']}) - the exact")
+    print("       size of the search space that keeps the maximum OPEN.")
     print(f"       Float cross-check: 4,000 random assignments, max S = {t['rand16_max']:.4f}.")
     print("-" * 78)
     print("[honesty] What is NOT claimed: an exact classical maximum at d=16 (OPEN")
-    print("  inside the sandwich above); spectra-constrained attainment at d=16;")
+    print("  inside the sandwich above -- its lower end 359 IS attained, spectra-")
+    print("  respectingly, via V60's degree attainer, but the exact value is not);")
     print("  any hardware calibration point at d = 4, 8, 16 (none exists; none")
     print("  invented).  The d=8 witness constants are fully certified: quantum 89")
     print("  (every state), classical 88 + sqrt2/2, gap 1 - sqrt2/2 ~ 0.2929,")
@@ -1591,7 +1694,8 @@ def stage_report():
     print("    above d=2 in the program; and stage towerbounds extends the tower:")
     print("    cert8's classical maximum 88 + sqrt2/2 EXACT (quantum 89, attained,")
     print("    spectra-respecting), cert16 sandwiched EXACTLY in")
-    print("    [296 + 67cos(pi/8), 357 + 6cos(pi/8)] with the exact maximum OPEN.")
+    print("    [359, 357 + 6cos(pi/8)] -- the lower end attained spectra-")
+    print("    respectingly via V60's degree-2 attainer -- exact maximum OPEN.")
     print("WHAT THIS SUITE IS NOT:")
     print("  - NOT self-testing: our own V57 shows the program's KS cores are NON-RIGID")
     print("    at every rung d=4..12, so configuration self-testing claims from these")

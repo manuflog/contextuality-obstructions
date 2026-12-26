@@ -1,0 +1,2 @@
+# Tower paper: irreducible coupling does not force S_d (24 Dec 2026)
+Supports Proposition prop:notlaw. Two critical cores of the d = 4 unimodular pool (rays as JSON): core19 (96 rays, flex 1, quartic with the rational root 40) and core15 (83 rays, flex 3, Galois group of order 8). `sdc.py` (referee's exact check) rebuilds graph, criticality, connection, generator, characteristic polynomial and Galois data.

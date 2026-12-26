@@ -3,9 +3,9 @@
 Stated plainly, so no claim is read at more than its established strength.
 
 ## Mathematical scope
-- **Paper A stack-cohomology layer still needs a specialist proof audit.** The self-contained
-  appendix (`papers/paperA_foundations.tex`) now covers the objects, vacuity, order-n, Morita, the
-  H²=Z/n⊕Z₂ computation, and (new) the even-n generation (§"Resolution of the even-n generation gap").
+- **Paper A stack-cohomology layer still needs a specialist proof audit.** The paper
+  (`papers/paperA.tex`, version 2) covers the objects, vacuity, order-n, Morita, the
+  H²=Z/n⊕Z₂ computation, and the even-n generation (§"Resolution of the even-n generation gap").
   What remains for an equivariant-topology / stack-cohomology specialist to confirm: the Morita
   invariance hypotheses, the LHS-spectral-sequence differentials/edge maps in the smooth setting, and
   exclusion of non-module/discontinuous splittings. "Order exactly n" and "generates Z/n" are now
@@ -69,17 +69,16 @@ No score of 100 is claimed. A healthy research program stays falsifiable; errors
 down (the ledger in `verification/INDEX.md` records this, including the corrections of 2026-07-11).
 
 ## Consolidated proof appendices — honest gap register (2026-07-12)
-The new `papers/paperA_foundations.tex`, `papers/obstruction_spectrum_master.tex`, and
+The new `papers/paperA.tex`, `papers/obstruction_spectrum_master.tex`, and
 `papers/observer_category.tex` state, per step, whether each is a complete proof, a cited sketch, or a
 gap. The gaps they flag:
 - **Paper A (order n at even n) — ✅ CLOSED (2026-07-12).** The canonical class generates the Z/n
   summand of H²(PN(T);U(1)) for **every n, including n=4 (Peres–Mermin)**. Argument (in
-  `papers/paperA_foundations.tex` §"Resolution of the even-n generation gap", checked in
+  `papers/paperA.tex` §"Resolution of the even-n generation gap", checked in
   `verification/paperA_evenN.py`): S_n lifts to honest permutation matrices (P_σ P_τ = P_{στ} exactly),
   so the extension splits over S_n and res_{S_n}(c)=0, i.e. c's Schur (Z_2) component vanishes at every
-  n; together with order n this forces c into the standard Z/n summand as a generator. One textbook
-  step remains for a specialist to rubber-stamp: that res_{S_n} is the Z_2-projection (retracts the
-  inflation) and kills the E∞^{1,1}=Z/n part — the standard LHS edge behaviour for a split extension.
+  n; together with order n this forces c into the standard Z/n summand as a generator. That res_{S_n}
+  retracts the inflation is proved in the paper (res∘inf = id by functoriality), so no step is left open here.
 - **Paper B attainment.** A self-contained parametric construction proves attainment for all
   d≡2 (mod 4); the d≡0 (mod 4) generality is **inherited from ROZF** and explicit certs cover d=8,16.
   The exact value-bit carry coefficients are corroborated computationally, not yet hand-certified.
@@ -113,9 +112,13 @@ withdrawn: the stored lift has coefficients in `{0,+-1}` with integer bounds `{6
 functional in the census is rational, and `Q(sqrt2)` is not among the eighteen canonical fields.
 Certificate: `d4_arithmetic_profile.py`. The retraction is carried in Paper C.
 
-**4. Paper B Prop. 9.** See the correction note in `verification/INDEX.md`. The claimed
-false-certificate rate of 28.6% is wrong; the true rate is 0, provably, at every even d. The
-criterion is incomplete in the opposite direction. Corrected in Paper B v2.
+**4. Paper B Thm 8 and Prop. 9; Paper C Thm 1.** The odd-Q criterion needs cycles over Z_d. With
+mod-2 cycles it has false positives for d > 2: explicit noncontextual families at d=4 and d=8 are
+pinned in `mod2_cycle_counterexamples.py`. Paper B v2 claimed the opposite (a false-positive rate
+of exactly 0), and Paper C v1 states its equivalence with mod-2 cycles. The generativity formula
+`G`, its activation rates and the value-group consequence of the fiber theorem are withdrawn. See
+the 2026-12-22 correction in `verification/INDEX.md`. The 28.6% rate of Paper B v1 has not been
+re-checked.
 
 **5. Bibliography.** A self-citation in Paper 2 named a venue and identifier that do not exist.
 Every self-citation across all papers was then audited against what is actually published, and

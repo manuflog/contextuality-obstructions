@@ -1,0 +1,12 @@
+== b_1
+rays 153 pairs 264 triads 55 smallest other overlap 0.00036703828740930787
+uncolorable True critical True
+Jacobian incl. sum P: (422, 459) smallest singular value 0.015051262860278232 largest 14.417694759855927
+  Newton residual 6.11e-15
+  Newton residual 4.04e-27
+  Newton residual 6.99e-40
+  Newton residual 1.71e-49
+  Newton residual 5.13e-49
+Kantorovich h = beta^2 L |F| at the double-precision point: 1.374708890201318e-09
+real flex 39 ; independent first-order changes of sum P along flexes 5
+all-ones vector in span of triads: False

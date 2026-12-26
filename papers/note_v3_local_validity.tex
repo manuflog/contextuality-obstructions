@@ -4,7 +4,7 @@
 % verification in manuflog/contextuality-obstructions, or (c) explicitly labeled
 % Conjecture/Open. No claim of readiness is made in this file.
 \documentclass[11pt]{article}
-\usepackage{amsmath,amssymb,amsthm,geometry,booktabs,hyperref,enumitem}
+\usepackage{amsmath,amssymb,amsthm,geometry,booktabs,hyperref,enumitem,array}
 \geometry{margin=1.1in}
 \newtheorem{theorem}{Theorem}
 \newtheorem{proposition}{Proposition}
@@ -24,8 +24,8 @@
 \texttt{0009-0006-8246-0343}; \texttt{manuel.flores@columbia.edu}.
 Verification scripts, data, and companion papers:
 \url{https://github.com/manuflog/contextuality-obstructions}.}}
-\date{August 2026}
-\begin{document}
+\date{December 2026}
+\begin{document}\sloppy
 \maketitle
 
 \begin{abstract}
@@ -35,14 +35,14 @@ $\PU(n)\ltimes X$ of measurement contexts (maximal abelian subalgebras) with its
 canonical $\U(1)$ $2$-cocycle. In this formulation: \emph{local validity} --- the exact
 classicality of every single context --- is a theorem with an explicit witness;
 \emph{complementarity} is the nonvanishing holonomy of the cocycle along closed context
-loops, which detects exactly the all-versus-nothing sector of contextuality (an equivalence,
+loops taken over $\mathbb Z_d$, which detects exactly the all-versus-nothing sector of contextuality (an equivalence,
 now proved for closed-triple Weyl families at even $d$ --- neither hypothesis is decorative),
 with the
 achievable state-independent values classified (the value classification --- even/odd dichotomy and
 fixed value $d/2$ --- is due to Abramsky, Cercelescu \& Constantin, FSCD 2024 \cite{ACC}, and is recast here in
 certificate language) and the state sector governed by a facet
 geometry that is now completely enumerated in the certified $d=4$ example ($23{,}256$
-facets in $61$ symmetry classes) and classified in closed form at $d=2$;
+facets in $61$ symmetry classes) and, at $d=2$, is a codeword polytope, with a closed formula for the Peres--Mermin square with one context deleted;
 \emph{collapse} is pinned by statistics, repeatability, and covariance to a
 one-parameter family per degenerate block whose unique efficient member is the
 L\"uders rule --- with a classical twin theorem identifying the same axioms' classical
@@ -51,9 +51,10 @@ are theorems of an enlarged observer-context category; and the Frauchiger--Renne
 argument localizes to an ordinary state-dependent violation (contextual fraction exactly
 $1/6$) carried by a single CHSH facet, with the loop holonomy of the observer switch
 provably trivial. Two of these signatures have been measured on superconducting hardware.
-Each tenet is either a theorem of the companion papers, a machine-verified certificate in
+Each tenet is proved here, or is a theorem of the companion papers, a machine-verified certificate in
 the public suite, or is explicitly labeled a conjecture.
 \end{abstract}
+\paragraph{Changes from version 3.1.} Version~3.1 stated that the attained determinant-section group is $\mu_{2d}$ exactly when $d\equiv2\pmod4$; that is false from $d=10$ on (Theorem~\ref{conj:tower}). It also described the census family as a five-context family with one context deleted; it is the six-context family with one context deleted. Version~3.1 also said that the necessity of $\tau$-level data is proved in \cite{paperC}; it is verified on twelve states. The compressed form of the scenario-paired classification, conjectured there, is false at $d=4$ (Remark~\ref{rem:paircompressed}). Version~3.1 also said that descriptions differing by cut placement agree at the level of sections (Theorem~\ref{thm:cut}); they agree on probabilities and at ray level, but the determinant phase changes with the enlargement. Theorem~\ref{thm:z2} now says that the invariant is taken on the friend qubit with switches $H,S$, and is not a test of complementarity.
 
 \section{Introduction: the principle, restated}\label{sec:intro}
 Textbook presentations of the Copenhagen interpretation bundle together several
@@ -82,7 +83,8 @@ $\U(1)\to\U(n)\to\PU(n)$. The formulation is then:
 \emph{(i) Local validity.} Every single context is exactly classical: the restriction of
 the canonical cocycle to any one context trivializes, with an explicit trivializing
 cochain. \emph{(ii) Complementarity.} The cocycle does not trivialize globally; its
-holonomy along closed context loops is a quantized obstruction, and for closed-triple Weyl
+holonomy along closed context loops (taken over $\mathbb Z_d$; mod-$2$ loops can mislead
+for $d>2$, and earlier versions did not say that the loops are taken over $\mathbb Z_d$) is a quantized obstruction, and for closed-triple Weyl
 families at even $d$ this obstruction \emph{is} the all-versus-nothing sector of
 contextuality, with the state sector governed by an enumerable facet geometry. \emph{(iii) Collapse.} Statistics, repeatability, and covariance under the measured
 observable's commutant pin the
@@ -96,7 +98,7 @@ of chart; section-fixed comparisons of differently-cut descriptions agree.
 
 Throughout, ``verified'' means: reproduced by the named script in the companion
 repository \cite{repo}, with the expected one-line output pinned in
-\texttt{verification/INDEX.md}. The supporting mathematics is developed in the companion
+\texttt{verification/INDEX.md}. A label V$nn$ refers to item $nn$ of that file. The supporting mathematics is developed in the companion
 papers \cite{paperA,paperB,paperC,paperD}; this note is the synthesis; proofs
 live in the companion papers and the verification supplement, with the source of every
 numbered claim listed in Appendix~A.
@@ -109,6 +111,9 @@ coboundary, with a trivializing cochain $\lambda$ valued in $\mu_d$ for \emph{ev
 $d$ and in $\mu_{2d}$ for \emph{odd} $d$; the odd-$d$ bound is sharp (an explicit
 $d=3$ group requires $\mu_{2d}$).
 \end{theorem}
+\noindent The $2d$-th roots at odd $d$ come from the $\tau$-convention for the Weyl
+operators (half-step phases $\tau$ with $\tau^2=\omega$, of order $2d$); they reflect the choice of operator
+phases, not a physical feature of odd dimensions.
 \begin{proof}[Proof sketch]
 On a commuting label group $G$ the parity of the $\tau$-exponent $c(u,v)$ equals
 $\langle u,v\rangle \bmod 2$, which vanishes for even $d$; hence $c=2c'$ with $c'$ a
@@ -139,15 +144,17 @@ reduction, the canonical class on $\PU(n)\ltimes X$ has order exactly $n$.
 \end{theorem}
 
 \begin{theorem}[Detection equivalence]\label{thm:avn}
-Let $F$ be a closed-triple Weyl context family at even $d$, with incidence matrix $A$
+Let $F$ be a closed-triple Weyl context family at even $d$ (Weyl convention of
+\cite{paperB}), with incidence matrix $A$
 and context-phase vector $s\in\mathbb Z_d^{\mathrm{ctx}}$ (canonical: by the parity
 lemma of Theorem~\ref{thm:local}, commuting context phases at even $d$ are
 automatically $\omega$-powers). The following
 are equivalent: (a) no noncontextual value assignment over $\mathbb Z_d$ exists; (b)
 some left-kernel vector $u$ ($uA\equiv 0 \bmod d$) has $u\cdot s\equiv d/2 \pmod d$;
-(c) some certificate carries odd commutator carry \cite[Thm.~4]{paperB}. The achievable
-state-independent values are exactly $\{0,d/2\}$ for even $d$ and $\{0\}$ for odd $d$:
-this even/odd dichotomy and the fixed value $d/2$ are \textbf{due to Abramsky, Cercelescu
+(c) some left-kernel vector $u$ over $\mathbb Z_d$, as in (b), has odd commutator carry
+$u\cdot b$ \cite[Thm.~4]{paperB}; for $d>2$ left-kernel vectors taken only mod $2$ do not suffice. The achievable
+state-independent values are exactly $\{0,d/2\}$ for even $d$ and at least two qudits, and $\{0\}$ for odd $d$; on one qudit they are $\{0\}$ for every $d$ \cite{WeylRecord}.
+The even/odd dichotomy and the fixed value $d/2$ are \textbf{due to Abramsky, Cercelescu
 \& Constantin} \cite[Thm.~16]{ACC}; \cite[Thm.~1]{paperB} is a re-derivation in
 Weyl-certificate language, not an independent result and not a strengthening. The
 commutator-carry mechanism behind (c) is likewise theirs \cite[Lem.~15, Thm.~16]{ACC}.
@@ -173,15 +180,14 @@ gauge-invariant.) Certified end-to-end, with random and pinned positives, in
 \end{proof}
 The converse is thus a corollary of \cite{paperB}'s proven theorems plus a few lines of
 ring theory. It is also exercised over $2{,}100$ machine-checked families
-(\texttt{holonomy\_vs\_solvability.py}); that sweep is a consistency check on the
+(\texttt{holonomy\_vs\_solvability.py}); that sweep used mod-$2$ cycles, and is a consistency check on the
 implementation rather than a search that could have failed, since only three of the
 $1{,}500$ families at $d=2$ are unsolvable and none of the $600$ at $d=4$ are, so it
 contains almost no positive instances and carries correspondingly little weight.
 Both containments of the naive slogan fail, and strictly
 (\texttt{d3\_gap\_certificate.py}, \texttt{kcbs\_converse.py}): the class does not imply
 operational contextuality, and state-dependent contextuality can be class-invisible.
-Complementarity, tenet (ii), is therefore \emph{located}: it is the AvN obstruction, no
-more and no less at the level of the canonical class.
+Complementarity, tenet (ii), is therefore \emph{located}: it is the AvN obstruction, detected by the commutator-carry pairing on $\mathbb Z_d$-cycles; the canonical class alone does not detect it.
 
 \subsection{The state sector: a facet geometry, now enumerated}\label{sec:state}
 State-dependent contextuality is quantified by the contextual fraction $\CF$. The
@@ -190,13 +196,14 @@ geometry.
 
 \begin{theorem}[Codeword-polytope classification, $d=2$; V31/V32]\label{thm:d2}
 For closed-triple Weyl families at $d=2$, $\CF(F,\rho)=0$ if and only if the correlation
-vector $c(\rho)$ lies in the convex hull of the codeword set $L(F)$; quantitatively
+vector $c(\rho)$ lies in the convex hull of the codeword set $L(F)$ (proved for every
+such family in \cite{paperC}). For Peres--Mermin with one context deleted, quantitatively
 $\CF=\max\bigl(0,(S^*-1)/2\bigr)$, where $S^*$ is the optimal facet value, proved
 end-to-end via a completion lemma and Abramsky--Barbosa--Mansfield duality \cite{ABM}.
 \end{theorem}
 
 \begin{proposition}[On-hull]\label{lem:onhull}
-Every quantum behavior of the certified five-context $d=4$ family of
+Every quantum behavior of the five-context $d=4$ family of
 Theorem~\ref{thm:census} satisfies three families of exact linear
 identities: per-context normalization, shared-observable marginal consistency, and
 vanishing on spectrally forbidden joint outcomes ($24$ constraints). The affine space
@@ -206,25 +213,27 @@ vectors lie in the deterministic affine hull.
 \end{proposition}
 
 \begin{theorem}[Complete facet census, certified $d=4$ family; V43]\label{thm:census}
-For the certified five-context $d=4$ family with one context deleted, the
+For the certified six-context $d=4$ family with one context deleted, the
 noncontextual polytope has exactly $23{,}256$ facets in $61$ orbit classes under the
-derived vertex-symmetry group of order $768$. By Proposition~\ref{lem:onhull}, $\CF(\rho)>0$ if and only if $\mu(\rho)$
+derived vertex-symmetry group of order $768$ (without complex conjugation). By Proposition~\ref{lem:onhull}, $\CF(\rho)>0$ if and only if $\mu(\rho)$
 violates one of the $23{,}256$ inequalities.
 \end{theorem}
 The census was derived twice by independent methods --- an adjacency decomposition on
 the facet--ridge graph with every pivot certified in exact integer arithmetic, and a
 direct exact enumeration by \textsc{Normaliz} --- which agree class-for-class
-(\texttt{d4\_facet\_census.py}). Structural laws of this geometry are proved in
-\cite{paperC}: the ghost--tower law $\gamma-s^*\equiv d/2$ for context deletions, and
-the necessity of the $\tau$-level (half-step) data for optimal separation
+(\texttt{d4\_facet\_census.py}). The ghost--tower law $\gamma-s^*\equiv d/2$ for context deletions is established in \cite{paperC}; that $\tau$-level (half-step) data are necessary for optimal separation is verified there on twelve sampled states, not proved
 (\texttt{d4\_moment\_facets.py}).
 
-\begin{conjecture}[Scenario-paired classification]\label{conj:pair}
+\begin{proposition}[Scenario-paired classification, full-character form; PROVED]\label{prop:pair}
 For every closed-triple Weyl family at even $d$, $\CF(F,\rho)=0$ iff $c(\rho)\in
-\operatorname{conv}L(F)$ in the scenario-paired formulation of \cite{paperC}.
-\end{conjecture}
-The global-frame formulations of this statement are refuted (V28--V30); the pairing is
-forced, not optional. The status is now sharply split by the choice of paired
+\operatorname{conv}L(F)$, where $c(\rho)$ is the vector of all per-context characters
+in the scenario-paired formulation of \cite{paperC}.
+\end{proposition}
+\begin{remark}\label{rem:paircompressed}
+In the compressed (correlator) coordinates of \cite{paperC} the same statement is
+proved at $d=2$ and false at $d=4$ \cite{paperC}; details follow.
+\end{remark}
+The global-frame formulations tested, all for two qubits, are refuted (V28--V30). The status is now sharply split by the choice of paired
 coordinates (V48/V52). In the \emph{full-character} reading ($c(\rho)$ = all
 per-context characters), the classification is a \emph{theorem}: the support lemma
 confines outputs to the spectrally allowed set, the paired characters determine each
@@ -232,27 +241,27 @@ context's distribution by Fourier completeness, and an LP mass identity converts
 membership into an exact mixture --- in this reading the statement is
 near-definitional, which is why the $5{,}556$-record harness (V48; $d=4,8$,
 census-arbitrated, zero mismatches) could not fail: it certifies implementations. The
-substantive open form is the \emph{compressed} reading (the correlator-type
-coordinates of \cite{paperC}, whose $d=2$ case is Theorem~\ref{thm:d2}'s actual
-content). Its residual is \emph{not} an on-hull rank identity: the natural
+substantive form is the \emph{compressed} reading (the correlator-type
+coordinates of \cite{paperC}). Its $d=2$ case is Theorem~\ref{thm:d2} and is proved,
+because at $d=2$ every character is a single signed correlator. At $d=4$ it is false: on the five-context family of Theorem~\ref{thm:census} there is a state for which every observable, and every non-scalar power of one, has expectation $0$, which is also the mean over $L(F)$, so that $c(\rho)\in\operatorname{conv}L(F)$, and yet $\CF(\rho)=1$ \cite{paperC}. The census is stated in the full moment coordinates $\mu(\rho)$ and is unaffected. A separate question is whether quantum behaviors lie in the deterministic affine hull. This is \emph{not} a rank identity: the natural
 generalization of Prop.~\ref{lem:onhull} to arbitrary families is \emph{false} (V52:
 pinned families with affine-dimension gaps up to $74$ at $d=8$; the census family's
-rank equality is special). The correct reduction (proven, V52): quantum behaviors lie
+rank equality is special). The correct criterion (proven, V52): quantum behaviors lie
 in the deterministic affine hull iff a finite per-family \emph{phase-coherence law}
 holds --- characters with equal restriction to the section lattice carry a single
 Weyl label and phase; the label half is proven (Smith-form annihilator plus closure),
 and the phase half --- a cross-context $\tau$-holonomy congruence of the same species
-as the $q$-parity identity --- is the named open lemma, exactly verified on all $36$
-tested families at $d=4,6,8$.
+as the $q$-parity identity --- holds on all $36$ tested families at $d=4,6,8$ but fails in
+general: an explicit $d=4$ family of $8$ contexts and $13$ observables violates it, and the same
+construction fails at $d=6$ and $8$ \cite{paperC}. Phase coherence decides the hull question only: the census family is phase coherent, and the compressed classification still fails on it.
 
 \begin{theorem}[Tower holonomy, resolved by cases; V47]\label{conj:tower}
 (i) \emph{Operator level:} every closed Weyl word has holonomy in $\mu_{2d}$, and
 every value of $\mu_{2d}$ is attained (proved for even $d$; verified instances at odd
 $d$). (ii) \emph{Determinant-section level} (canonical $\tau$-grid section): at even
-$d$ all loop holonomies lie in $\mu_{2d}$; the attained group equals $\mu_{2d}$
-exactly when $d\equiv 2 \pmod 4$, and is \emph{constant} $\mu_4$ along the $2$-adic
-tower $d=2,4,8,16$.
+$d$ all loop holonomies lie in $\mu_{2d}$; the attained group is $\mu_{12}$ if $3\mid d$ and $\mu_4$ otherwise. So it equals $\mu_{2d}$ only for $d=2$ and $d=6$, and it is \emph{constant} $\mu_4$ along the $2$-adic tower $d=2^v$.
 \end{theorem}
+\emph{Proof of the attained group.} The determinants of $X$, $Z$, $W(v)$ and $M_a$ are $\pm1$ and $\det F\in\mu_4$. The remaining generator has $\det S=\tau^{\sigma}$ with $\sigma=\frac d6(d-1)(2d-1)$. If $3\nmid d$, then $\sigma$ is an odd multiple of $d/2$ and $\tau^{d/2}=i$, so $\det S$ has order $4$. If $3\mid d$, then $(d-1)(2d-1)$ is prime to $12$ and $\tau^{d/6}$ has order $12$, so $\det S$ has order $12$. \qed
 The original conjecture's exhaustiveness clause is thus \emph{refuted}: the
 coincidence $\mu_4=\mu_{2d}$ at the base $d=2$ does not propagate up the tower. At odd
 $d$ the $\mu_{2d}$ bound is section-dependent, and both directions are now
@@ -364,23 +373,25 @@ square tensored with a friend ($d=8$), the context signs remain $(+1)^5(-1)^1$
 \end{theorem}
 
 \begin{theorem}[$\mathbb Z_2$ switching invariant; \cite{paperD}]\label{thm:z2}
-The square of the switch-loop holonomy is a gauge-independent $\mathbb Z_2$ invariant
-(proved via Weyl determinants $\pm1$): $-1$ on the mutually-unbiased-bases triangle,
-$+1$ on within-context Weyl loops. The converse fails: a complementary $2$-cycle with
-value $+1$ is pinned.
+The square of the switch-loop holonomy, taken on the friend qubit, is invariant under Weyl regauging
+(proved via Weyl determinants $\pm1$): $-1$ on the mutually-unbiased-bases triangle with switches
+$H,S$, $+1$ on loops of Weyl switches. It is the parity of $S$ in the word of switches, not a test
+of complementarity: a complementary $2$-cycle has value $+1$, and the one-switch loop $S$, which
+stays in one context, has value $-1$.
 \end{theorem}
 
 \begin{theorem}[Movable cut; \cite{paperD}]\label{thm:cut}
-Section-fixed comparisons of descriptions differing by cut placement agree, with the
-update rule of Theorem~\ref{thm:lueders} forced on both sides.
+Descriptions that differ only by cut placement agree on all probabilities and at ray level; the
+determinant phase changes with the enlargement. The update rule of Theorem~\ref{thm:lueders} is forced
+on both sides.
 \end{theorem}
 
 \begin{theorem}[Frauchiger--Renner localized; \cite{paperD}]\label{thm:fr}
 In the observer-context category, the FR cycle carries trivial class: all switch-loop
-phases are $+1$, fully gauge-invariantly. The paradox localizes to an ordinary
+phases are $+1$, invariantly under Weyl regauging. The paradox localizes to an ordinary
 state-dependent violation: $\CF=1/6$ exactly, attained on the single CHSH facet
 $\langle \bar Z Z\rangle-\langle \bar Z X\rangle+\langle \bar X X\rangle+\langle \bar X
-Z\rangle\le 2$ at quantum value $7/3$ (\texttt{fr\_cycle.py}).
+Z\rangle\le 2$ at quantum value $7/3$ (signs of $Z$ as in \cite{paperD}; \texttt{fr\_cycle.py}).
 \end{theorem}
 Theorem~\ref{thm:fr} \emph{refutes} the natural reading --- one this program held for a
 time --- that the FR argument is a holonomy phenomenon: the switch holonomy
@@ -388,9 +399,8 @@ is trivial; what FR exercises is the state sector of \S\ref{sec:state}, with def
 coordinates and a definite price.
 
 \paragraph{The Wigner--friend loop, level-pinned.}
-For the loop $T\to T_x\to T_y\to T$ generated by $\mathbb 1\otimes H$, $\mathbb
-1\otimes S$: the ray-level (Pancharatnam) holonomy is $+1$; the determinant-section
-holonomy is exactly $-i$, a $\tau$-level invariant with section-independent square
+For the loop $T\to T_x\to T_y\to T$ generated by $\mathbb{I}\otimes H$, $\mathbb{I}\otimes S$: the ray-level (Pancharatnam) holonomy is $+1$; the determinant-section
+holonomy, taken on the friend qubit, is exactly $-i$, a $\tau$-level invariant with section-independent square
 $-1$ (\texttt{wf\_loop\_holonomy.py}).
 
 \paragraph{Hardware.}
@@ -405,7 +415,7 @@ look-elsewhere effects are not folded in, and neither run is loophole-free. The 
 carry no per-observable labels, so the central compatibility diagnostic cannot be recomputed
 from this data (\texttt{hardware/COMPATIBILITY.md}). Read them as consistency checks on real
 hardware, not as precision measurements. Note also that $-i$ is a determinant-section
-quantity: by Theorem~\ref{thm:fr} the ray-level holonomy is $+1$ gauge-invariantly, so an
+quantity: by the level-pinned computation above (\cite{paperC}, Observation~1) the ray-level holonomy is $+1$ gauge-invariantly, so an
 interferometer measuring a Pancharatnam phase could not have registered $-i$ in any case.
 The $56\sigma$ figure confirms the predicted ray-level value; it is not an empirical
 discrimination against a live alternative.
@@ -414,7 +424,7 @@ discrimination against a live alternative.
 Principle~\ref{prin} now reads as a theorem schedule. (i) is
 Theorem~\ref{thm:local}. (ii) is Theorems~\ref{thm:class}--\ref{thm:avn} for the
 state-independent sector and Theorems~\ref{thm:d2}--\ref{thm:census} for the state
-sector, with Conjecture~\ref{conj:pair} (now with $d=4,8$ evidence, V48) and the
+sector, with Proposition~\ref{prop:pair} (its compressed form is false at $d=4$) and the
 case-resolved tower Theorem~\ref{conj:tower} marking the frontier. (iii)
 is Theorems~\ref{thm:lueders}--\ref{thm:twin}. (iv) is
 Theorems~\ref{thm:relative}--\ref{thm:z2} and the localization
@@ -434,8 +444,11 @@ class Perron-maximal) and on the $\alpha=2$ antiholes; the once-mysterious
 holds exactly when $\alpha=2$. The Peres--Mermin milestone is achieved (V54): on the
 $24$-ray configuration the same local system is Kochen--Specker--rigid with pure-torsion
 holonomy, and the AvN $-1$ is its \emph{forced} holonomy invariant (transversal parity
-theorem; $h(z_{\mathrm{obs}})=-1$), with flex dimension --- $0$ for PM, $2$ for KCBS
---- as the switch between the two layers. The general dictionary (flexes $=$ state
+theorem; $h(z_{\mathrm{obs}})=-1$). The hexagon law behind it is now proved:
+$\mathrm{Tr}(P_0\cdots P_5)=(1+D_0+D_1+D_2)/16$ on every labeled hexagon, so
+$h_6=-1$ exactly on chordless transversals (V59, \texttt{hexagon\_holonomy\_proof.py}).
+The flex dimension --- $0$ for PM, $2$ for KCBS
+--- is the switch between the two layers. The general dictionary (flexes $=$ state
 moduli; rigidity $+$ forced torsion $\Leftrightarrow$ AvN) remains conjectural. Since this
 note, the rigidity sub-program has been carried substantially further: exact rigidity
 certificates have been produced across the known Kochen--Specker census, assembled into a
@@ -447,11 +460,9 @@ stated. (b)
 The general-$d$ facet census. The $d=4$ arithmetic profile is complete (V53): $18$
 species, all facet functionals rational --- every tier-2 functional admits an exact
 $\{0,\pm1\}$ lift with integer bound in $\{6,7\}$, so no irrational unit bound occurs ---
-and $\tau$-level data necessary for all $61$ classes; the general-$d$ census
+and no facet class factoring through the order-$2$ shadow; the general-$d$ census
 itself needs Normaliz-class compute (protocol pinned in V53). (c)
-Conjecture~\ref{conj:pair} in the compressed reading: the $\Theta$-coherence
-congruence of V52 (its label half is proven; the odd-$d$ Weil-section case of
-Theorem~\ref{conj:tower} is now closed, V51).
+The compressed reading of Proposition~\ref{prop:pair} is false at $d=4$. For which families at even $d\ge4$ the compressed coordinates suffice, and which families satisfy the phase-coherence congruence of V52, are open. (The odd-$d$ Weil-section case of Theorem~\ref{conj:tower} is closed, V51.)
 \end{openproblem}
 
 \section*{Data availability}
@@ -463,7 +474,7 @@ output, are in the public repository \cite{repo}; the index is
 Large-language-model assistants (Anthropic Claude) were used substantially in this
 work: drafting and revising the manuscript, writing and debugging the verification
 scripts, running literature searches, and proposing proof strategies. Every mathematical
-claim above is either a theorem of the companion papers, a machine-verified certificate in
+claim above is proved here, or is a theorem of the companion papers, a machine-verified certificate in
 the public suite, or explicitly labeled a conjecture or open problem; the hardware results
 are the one exception and are reported with their stated assumptions. AI-proposed
 claims that failed verification were discarded rather than retained, and the author
@@ -473,7 +484,7 @@ takes full responsibility for the final text and results.
 \appendix
 \section{Claims-to-verification table}
 \begin{center}\small
-\begin{tabular}{lll}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.2cm}>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{6.6cm}@{}}
 \toprule
 Claim & Source & Verification\\
 \midrule
@@ -481,7 +492,7 @@ Thm.~\ref{thm:local} & this note & \texttt{local\_classicality.py} (V23); \textt
 Thm.~\ref{thm:class} & \cite{paperA} Thm.~1, 8 & \texttt{thmG\_general.py}\\
 Thm.~\ref{thm:avn} & \cite{ACC} Thm.~16 (values); \cite{paperB} Thm.~1, 4 & \texttt{solvability\_equivalence.py} (V44); \texttt{tau\_gauge\_general.py} (V45)\\
 Thm.~\ref{conj:tower} & this note & \texttt{tower\_holonomy.py} (V47); \texttt{weil\_section\_theorem.py} (V51)\\
-Conj.~\ref{conj:pair} (split status) & this note; \cite{paperC} & \texttt{scenario\_paired\_evidence.py} (V48); \texttt{paired\_classification\_theorem.py} (V52)\\
+Prop.~\ref{prop:pair}, Rem.~\ref{rem:paircompressed} & this note; \cite{paperC} & \texttt{scenario\_paired\_evidence.py} (V48); \texttt{paired\_classification\_theorem.py} (V52)\\
 gaps (both strict) & \cite{paperC} & \texttt{d3\_gap\_certificate.py}, \texttt{kcbs\_converse.py}\\
 Thm.~\ref{thm:d2} & \cite{paperC} Thm.~2 & \texttt{paired\_frame\_construction.py}, \texttt{ghost\_facet\_theorem.py}\\
 Thm.~\ref{thm:census} & this note; \cite{paperC} & \texttt{d4\_facet\_census.py} (V43)\\
@@ -508,16 +519,16 @@ listed below. Each identifier is a Zenodo \emph{concept} DOI, which always
 resolves to the current version of the record it names.
 
 \noindent\emph{Rigidity subseries.}
-\begin{itemize}
+\sloppy\begin{itemize}
 \item M.~Flores Gordillo, \emph{Exact rigidity certificates for Kochen--Specker sets, the graded flex dictionary, and the Peres--Penrose circle}, Zenodo (2026), doi:10.5281/zenodo.21488473.
 \item M.~Flores Gordillo, \emph{Geometry and arithmetic of the Kochen--Specker circle}, Zenodo (2026), doi:10.5281/zenodo.21498342.
-\item M.~Flores Gordillo, \emph{The alphabet theorems: cancellation mechanisms, mechanism moduli, and the unique flexible family of two-symbol Kochen--Specker sets}, Zenodo (2026), doi:10.5281/zenodo.21498385.
+\item M.~Flores Gordillo, \emph{The alphabet theorems: vanishing sums, conjugate closure and flexible Kochen--Specker witnesses}, Zenodo (2026), doi:10.5281/zenodo.21498385.
 \item M.~Flores Gordillo, \emph{A second Kochen--Specker circle, in dimension four}, Zenodo (2026), doi:10.5281/zenodo.21516711.
-\item M.~Flores Gordillo, \emph{A tower of Kochen--Specker circles: even-dimensional unimodular families and the maximal-Galois holonomy law}, Zenodo (2026), doi:10.5281/zenodo.21680457.
+\item M.~Flores Gordillo, \emph{A tower of Kochen--Specker circles: even-dimensional unimodular families and their holonomy}, Zenodo (2026), doi:10.5281/zenodo.21680457.
 \end{itemize}
 
 \noindent\emph{Cohomology subseries.}
-\begin{itemize}
+\sloppy\begin{itemize}
 \item M.~Flores Gordillo, \emph{The canonical class of the MASA context stack and the Peres--Mermin obstruction}, Zenodo (2026), doi:10.5281/zenodo.21630431.
 \item M.~Flores Gordillo, \emph{The obstruction spectrum of Weyl context families and the 2-adic tower}, Zenodo (2026), doi:10.5281/zenodo.21630630.
 \item M.~Flores Gordillo, \emph{What contextual holonomy detects}, Zenodo (2026), doi:10.5281/zenodo.21633744.
@@ -525,11 +536,12 @@ resolves to the current version of the record it names.
 \end{itemize}
 
 \noindent\emph{Program record.}
-\begin{itemize}
+\sloppy\begin{itemize}
 \item M.~Flores Gordillo, \emph{Contextuality as cohomological obstructions --- research program and verifications}, Zenodo (2026), doi:10.5281/zenodo.21498498.
 \end{itemize}
 
 \begin{thebibliography}{9}
+\bibitem{WeylRecord} M.~Flores Gordillo, \emph{Weyl certificates at $d=8$, $16$ and $32$: exact classical bounds and odd scaling}, technical record, Zenodo (2026), doi:10.5281/zenodo.25668660.
 \bibitem{ACC} S.~Abramsky, \c{S}.-I.~Cercelescu, C.~Constantin, \emph{Commutation Groups and
 State-Independent Contextuality}, in \emph{9th International Conference on Formal Structures for
 Computation and Deduction (FSCD 2024)}, LIPIcs \textbf{299}; extended version arXiv:2603.12197

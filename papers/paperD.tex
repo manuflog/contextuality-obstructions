@@ -5,7 +5,7 @@
 \newtheorem{definition}{Definition}\newtheorem{corollary}{Corollary}\newtheorem*{remark}{Remark}
 \title{The Observer--Context Category: Relative Facts,\\ a $\mathbb Z_2$ Switching Invariant, and the Movable Cut}
 \author{Manuel Flores Gordillo}
-\date{July 2026}
+\date{December 2026}
 \begin{document}\maketitle
 \begin{abstract}
 We make ``observer'' a mathematical object: an isometric enlargement of the system
@@ -16,19 +16,28 @@ by machine certificates and one anchored by superconducting-hardware data.
 while no global value assignment exists for the Peres--Mermin family --- nor for any
 enlarged family containing its image under a Wigner enlargement. (2)~A gauge-robust
 $\mathbb Z_2$ invariant of switch loops: $+1$ on all loops of Weyl switches, $-1$ on
-the oriented mutually-unbiased triangle. Nontriviality \emph{requires} complementary
-switching; the converse fails, and the counterexample is pinned. The invariant counts
-$\tau$-level switching parity --- the same object as the Wigner--friend $-i$.
+the mutually-unbiased triangle with switches $H,S$. It is the parity of the $S$ gates in the
+word of switches; complementary switching is neither necessary nor sufficient for the value $-1$.
 (3)~\emph{The movable cut}: the comparison map between cut placements is fixed only up
 to section; its ray-level content is invariant (and measured), the section-level
-bookkeeping shifts by the loop holonomy, and the update rule available to each observer
+bookkeeping changes with the enlargement, and the update rule available to each observer
 is itself forced. (4)~The Frauchiger--Renner chain is \emph{localized}: its observer
-cycle has trivial class and exactly invariant holonomy $+1$ --- refuting the natural
+cycle has trivial class and holonomy $+1$, invariant under Weyl regauging --- refuting the natural
 conjecture that such paradoxes measure holonomy --- while its contradiction is
 state-sector, with contextual fraction exactly $1/6$ and the CHSH inequality at value
 $7/3$ as the unique separating facet of the codeword polytope. Observer-dependence, the triangle invariant, and cut conventionality
 are thereby organized by one cohomological object; we present them as structural characterizations within the stated axioms, not an interpretation-free derivation of Copenhagen.
 \end{abstract}
+
+\noindent\textbf{Changes from version 2.} Version 2 conjectured, at general $d$, that the loop
+holonomy lies in $\mu_{2d}$ and that its square detects the top layer of the $2$-adic tower. As
+stated this is false; it is replaced by the remark that closes Section~\ref{sec:inv}. Version 2 also stated
+that $\mathrm{hol}^2=-1$ requires complementary switching (Corollary~\ref{cor:nec}) and that
+context-preserving loops are trivial; this is false, and the corollary now says only that a non-Weyl
+switch is needed. Theorems~\ref{thm:facts}, \ref{thm:inv} and~\ref{thm:fr} are unchanged, except that
+Theorem~\ref{thm:fr} now states its sign convention and says that the holonomy is invariant under Weyl
+regauging; Theorem~\ref{thm:cut} now says how the determinant changes under an enlargement. Credit for
+the Hardy reading of the Frauchiger--Renner argument is added, and Paper~C is cited by its DOI.
 
 \section{Introduction}
 The Copenhagen principle of the companion note asserts that quantum theory is locally
@@ -36,7 +45,7 @@ valid --- classical within every measurement context --- and globally obstructed
 paper extends that structure from contexts to \emph{observers}. The blocking issue in
 earlier attempts was that ``observer'' remained informal. We repair this with a minimal
 definition sufficient for the core theorems formalizing the relativity of facts, the
-holonomy content of complementary switching, and the movability of the Heisenberg cut.
+holonomy of switch loops, and the movability of the Heisenberg cut \cite{Heis}.
 The finite certificates and numerical checks are supplied in the public verification suite
 (\texttt{observer\_groupoid.py} and companions), while analytic proofs and interpretive
 consequences are labeled separately; the holonomy split of Section~\ref{sec:inv} carries a
@@ -68,7 +77,7 @@ the cocycle back on the nose; in particular operator products of embedded contex
 unchanged, for \emph{any} enlargement. Hence if a family admits no global value
 assignment, neither does any enlarged family containing its image: an assignment would
 restrict to one for the embedded copy. Certificate: the six embedded Peres--Mermin
-context products at $d=8$ are $(+1)^{\times5},(-1)^{\times1}$, identical to $d=4$
+context products in Hilbert dimension $8$ are $(+1)^{\times5},(-1)^{\times1}$, identical to dimension $4$
 (\texttt{observer\_groupoid.py}, part~A).
 \end{lemma}
 
@@ -76,17 +85,17 @@ context products at $d=8$ are $(+1)^{\times5},(-1)^{\times1}$, identical to $d=4
 \begin{theorem}\label{thm:facts}
 (a) Every observer admits an exact local classical section: the cocycle restricted to
 any single context is a coboundary, with an explicit trivialization $\lambda$ valued in
-$\mu_d$ for even $d$ and $\mu_{2d}$ for odd $d$ (sharp at $d=3$); verified at $d=2$ (all six PM
+$\mu_d$ for even $d$ and $\mu_{2d}$ for odd $d$ (sharp at $d=3$); proved in \cite{note}, Theorem~1, and verified at $d=2$ (all six PM
 contexts), $d=3$, and $d=4$ (\texttt{local\_classicality.py}, \texttt{mu\_d\_valuation.py}). The
 earlier $\mu_{4d}$ / even-$d$ half-$\tau$-step wording is retracted (V46).
-(b) No global value assignment exists for the PM family, hence none for any enlarged
+(b) No global value assignment exists for the PM family \cite{Mermin}, hence none for any enlarged
 family containing its image (PM product certificate plus Lemma~\ref{lem:pull}).
 \end{theorem}
 Each observer's facts are classical; there is no observer-independent assignment of
-facts. Observer-dependence is the local-to-global cohomological gap --- a theorem, not
+facts (compare \cite{Brukner}). Observer-dependence is the local-to-global cohomological gap --- a theorem, not
 an interpretive gloss. The trivializations $\lambda$ are the observer's classical
-bookkeeping, and their mutual incompatibility around obstructed families is the entire
-content of contextuality at the observer level.
+bookkeeping, and their mutual incompatibility around obstructed families is the
+state-independent part of contextuality at the observer level.
 
 \section{A $\mathbb Z_2$ switching invariant}\label{sec:inv}
 For a loop of switches $U_k\cdots U_1$ closing on its initial context, define the
@@ -99,6 +108,9 @@ Weyl regauging of any switch multiplies $\mathrm{hol}$ by $\pm1$, and
 $\mathrm{hol}^2$ is independent of regauging and of the closer.
 (Determinant fact machine-checked over all $16$ Weyl elements.)
 \end{lemma}
+\noindent A phase $e^{i\theta}$ on a switch multiplies $\mathrm{hol}$ by $e^{2i\theta}$, so
+$\mathrm{hol}^2$ refers to fixed unitary lifts of the switches, here $H$ and
+$S=\mathrm{diag}(1,i)$.
 \begin{theorem}\label{thm:inv}
 At $d=2$: (i) every loop of Weyl switches has $\mathrm{hol}^2=+1$;
 (ii) the oriented mutually-unbiased triangle $T\to T_x\to T_y\to T$ (switches $H$, $S$)
@@ -108,35 +120,46 @@ $\tau$-level switches. Certificates: $200$ Weyl regaugings and $500$ $SU(2)$ clo
 single values throughout.
 \end{theorem}
 \begin{corollary}\label{cor:nec}
-$\mathrm{hol}^2=-1$ requires complementary switching: loops confined to Weyl switches
-(in particular, context-preserving ones) are trivial.
+$\mathrm{hol}^2=-1$ requires a switch that is not a Weyl operator: loops of Weyl switches are
+trivial.
 \end{corollary}
-\begin{remark}[The converse fails --- pinned]
-The $2$-cycle $T\to T_x\to T$ with switches $(H,H)$ traverses a complementary pair yet
-has $\mathrm{hol}^2=+1$ (machine-pinned). The invariant therefore detects the
-\emph{oriented MUB triangle} --- the triality that produces the Wigner--friend $-i$ ---
-not pairwise complementarity. We state this openly; ``complementarity is holonomy'' in
-the equivalence sense is false, and necessity (Corollary~\ref{cor:nec}) is the correct
-claim.
+\begin{remark}[Complementarity is neither necessary nor sufficient]
+The $2$-cycle $T\to T_x\to T$ with switches $(H,H)$ traverses a complementary pair and
+has $\mathrm{hol}^2=+1$. The loop $T\to T$ with the single switch $S$ stays in one context and has
+$\mathrm{hol}=i$, $\mathrm{hol}^2=-1$. Earlier versions claimed necessity; that is false. The
+invariant is the parity of $S$ in the chosen word of switches, not a property of the contexts
+visited: with second switch $S\sqrt X$, which also carries $T_x$ to $T_y$, the triangle has
+$\mathrm{hol}^2=+1$.
 \end{remark}
 Hardware: on \texttt{ibm\_fez} the ray-level holonomy of the triangle loop measures
 $+1$ (loop phase $-2.9^\circ\pm1.6^\circ$), excluding $-i$ at ray level by
-${\sim}56\sigma$ (shot-noise statistical, under the implemented interferometric model) --- exactly the
-section split the theorem requires.
-\begin{conjecture}
-In the Clifford presentation at general $d$, $\mathrm{hol}\in\mu_{2d}$ and the
-Weyl-gauge-invariant residue $\mathrm{hol}^2\in\mu_d$ detects the top layer of the
-$2$-adic tower of the companion papers.
-\end{conjecture}
+${\sim}56\sigma$ (shot-noise statistical, under the implemented interferometric model),
+consistent with the ray-level value in \cite{paperC}.
+\begin{remark}[General $d$: the earlier conjecture is false]
+Version~2 conjectured that in the Clifford presentation at general $d$ one has
+$\mathrm{hol}\in\mu_{2d}$ and that $\mathrm{hol}^2\in\mu_d$ detects the top layer of the $2$-adic
+tower. The tower theorem of the companion note~\cite{note} settles both parts.
+At even $d$, in the canonical $\tau$-grid section, $\mathrm{hol}\in\mu_{2d}$ does hold, but the attained
+group is $\mu_{12}$ if $3\mid d$ and $\mu_4$ otherwise. Along $d=2^v$ it is therefore always
+$\mu_4$, so $\mathrm{hol}^2=\pm1$ whatever $v$ is, and it does not see the top layer; at $d=8$ the
+friend loop already has $\mathrm{hol}=+1$. At odd $d$ the bound depends on the section: with the
+discrete Fourier gate it fails exactly when $d\equiv3\pmod 4$ (at $d=3$ the friend loop has
+$\mathrm{hol}=e^{i\pi/6}$), and in the Weil-normalized section it holds. The certificates are
+\texttt{tower\_holonomy.py} and \texttt{weil\_section\_theorem.py}.
+Theorem~\ref{thm:inv} concerns $d=2$ only and is not affected.
+\end{remark}
 
 \section{Theorem 3: the movable cut}
 \begin{theorem}\label{thm:cut}
 Let two observers differ only by a refinement (friend versus Wigner descriptions of one
-run). The comparison map between their descriptions is fixed only up to the section
+run \cite{Wigner}). The comparison map between their descriptions is fixed only up to the section
 choice: its ray-level content is invariant --- and is what the hardware measures ---
-while the section-level bookkeeping shifts by the loop holonomy of
-Section~\ref{sec:inv}. Three levels must be kept apart: the empirical probabilities are invariant
-under the move; the determinant-\emph{section} phase shifts by the loop holonomy; and the cohomology
+while the section-level bookkeeping changes with the enlargement: for a memory of dimension $D$ the
+determinant of $U\otimes I$ is $\det(U)^D$, so $\mathrm{hol}$ becomes $\mathrm{hol}^D$. For one memory
+qubit this is a shift by the loop holonomy $\mathrm{hol}$ of Section~\ref{sec:inv}, and the triangle's
+$\mathrm{hol}^2=-1$ becomes $+1$; the values of Section~\ref{sec:inv} are taken on the friend qubit.
+Three levels must be kept apart: the empirical probabilities are invariant
+under the move; the determinant-\emph{section} phase goes from $\mathrm{hol}$ to $\mathrm{hol}^D$; and the cohomology
 class is unchanged. In this precise sense ray-level physics is independent of the cut placement while
 the section bookkeeping records the move; the broader reading ``the cut may be moved without empirical
 consequence'' is the interpretation this supports, not a claim beyond the three-level statement.
@@ -148,21 +171,23 @@ CP interval certified in \texttt{lueders\_cp\_interval.py}).
 \end{theorem}
 This is consistent with Copenhagen's conventionality of the cut, now given structural content:
 the cut is a choice of trivialization, ray-level physics is invariant under the choice, and the
-invariant that survives is precisely the class. We offer this as a structural reading, not a claim
+invariant that survives is the cohomology class, not the $\mathbb Z_2$ value of Section~\ref{sec:inv}. We offer this as a structural reading, not a claim
 that it is the only interpretation the formalism admits.
 
 \section{Theorem 4: the Frauchiger--Renner cycle, localized}
-Model each lab by one qubit (memory identified with the measured system, as is
+We analyse the argument of \cite{FR}. Model each lab by one qubit (memory identified with the measured system, as is
 standard); the probabilistic core of the FR chain is Hardy's structure on
 $\psi=(|h,{\downarrow}\rangle+|t,{\downarrow}\rangle+|t,{\uparrow}\rangle)/\sqrt3$
 with the four observer contexts
 $\{\bar Z Z\},\{\bar Z X\},\{\bar X X\},\{\bar X Z\}$ --- a closed $4$-cycle
-Weyl family in $\mathbb O$ (\texttt{fr\_cycle.py}).
+Weyl family in $\mathbb O$ (\texttt{fr\_cycle.py}). The signs are
+$Z=|{\downarrow}\rangle\langle{\downarrow}|-|{\uparrow}\rangle\langle{\uparrow}|$ and
+$\bar Z=|h\rangle\langle h|-|t\rangle\langle t|$, while $X$ and $\bar X$ swap the two basis states.
 \begin{theorem}\label{thm:fr}
 (i) The FR observer cycle has trivial class (all four context phases $+1$; the value
 system is solvable, $|L|=16$) and its switch loop closes exactly with
 $\mathrm{hol}=+1$; since every two-qubit Weyl element has determinant $+1$, this
-holonomy is fully gauge-invariant. The FR paradox is therefore \emph{not} a holonomy
+holonomy is invariant under Weyl regauging. The FR paradox is therefore \emph{not} a holonomy
 phenomenon: the natural conjecture that observer-cycle paradoxes measure holonomy is
 refuted by the machinery of this program itself.
 (ii) The paradox is state-sector: $\mathrm{CF}(F_{\mathrm{FR}},\psi)=1/6$ exactly,
@@ -171,19 +196,25 @@ equivalent to the moment vector of $\psi$ lying outside $\mathrm{conv}\,L$. The
 separating facet, extracted by exact separation, is the CHSH inequality
 $\langle\bar ZZ\rangle-\langle\bar ZX\rangle+\langle\bar XX\rangle
 +\langle\bar XZ\rangle\le2$ with quantum value $7/3$, and the
-Abramsky--Barbosa--Mansfield normalization reproduces the LP value:
+Abramsky--Barbosa--Mansfield normalization \cite{ABM} reproduces the LP value:
 $\mathrm{CF}=(7/3-2)/2=1/6$.
 \end{theorem}
-The Hardy reading of FR is known; the contribution here is its exact placement in the
+The Hardy reading of FR is known: Walleghem, Barbosa, Pusey and Weigert \cite{WBPW} identify logical
+contextuality in Hardy's sense as the key ingredient of the argument, and build a stronger version on the
+strongly contextual GHZ--Mermin scenario. The contribution here is its exact placement in the
 program's taxonomy. Consistency conditions for observer networks are polytope-membership
 conditions in the state sector, not holonomy conditions: ``absoluteness of observed
 events'' fails where the codeword polytope is exited, at a quantified rate.
 
 \section{Discussion and open problems}
-Open: the general-$d$ tower refinement of Section~\ref{sec:inv}; multi-round dynamics
+Open: whether some other invariant of switch loops sees the $2$-adic tower at $d>2$ (the square of
+the holonomy does not, see the remark closing Section~\ref{sec:inv}); multi-round dynamics
 beyond a single update; whether any observer-network paradox is genuinely
 holonomy-sector (Theorem~\ref{thm:fr} says FR is not --- a candidate would need an
-odd cycle, i.e.\ an AvN core); and external review beyond the author's own adversarial checks.
+odd cycle, i.e.\ an AvN core; the GHZ version of \cite{WBPW} is the natural candidate, which we have
+not analysed here); and external review beyond the author's own adversarial checks.
+\paragraph{Use of AI tools.} Large-language-model assistants (OpenAI ChatGPT, Anthropic Claude) were used for derivations, code, testing and drafting. The computations are checked by the scripts and certificates named in the text. The author is responsible for the results.
+
 \begin{thebibliography}{9}\small
 \bibitem{note} M. Flores Gordillo, \emph{Local validity and contextual holonomy}, Zenodo (2026), doi:10.5281/zenodo.21630739; companion Papers A--C and verification suite, \texttt{github.com/manuflog/contextuality-obstructions}.
 \bibitem{paperA} M. Flores Gordillo, \emph{The Canonical Class of the MASA Context Stack and the
@@ -191,19 +222,18 @@ Peres--Mermin Obstruction}, Zenodo (2026), doi:10.5281/zenodo.21630431.
 \bibitem{paperB} M. Flores Gordillo, \emph{The Obstruction Spectrum of Weyl Context Families and the
 2-adic Tower}, Zenodo (2026), doi:10.5281/zenodo.21630630.
 \bibitem{paperC} M. Flores Gordillo, \emph{What Contextual Holonomy Detects: the All-versus-Nothing
-Sector, Two Gap Certificates, and the Section Dependence of Wigner--Friend Holonomy}, companion
-paper, 2026.
+Sector, Two Gap Certificates, and the Section Dependence of Wigner--Friend Holonomy}, Zenodo (2026),
+doi:10.5281/zenodo.21633744.
 \bibitem{Altman26} C. Altman, \emph{Wigner's friend as a circuit: inter-branch communication witness
 benchmarks on superconducting quantum hardware}, arXiv:2601.16004 (2026).
 \bibitem{OVB26} N. Ormrod, V. Vilasini, J. Barrett, \emph{Which theories have a measurement
 problem?}, New J. Phys. \textbf{28} (2026); arXiv:2303.03353.
-\bibitem{KS} S. Kochen, E. Specker, J. Math. Mech. \textbf{17}, 59 (1967).
 \bibitem{Mermin} N. D. Mermin, Rev. Mod. Phys. \textbf{65}, 803 (1993).
-\bibitem{AB} S. Abramsky, A. Brandenburger, New J. Phys. \textbf{13}, 113036 (2011).
+\bibitem{ABM} S. Abramsky, R. S. Barbosa, S. Mansfield, \emph{Contextual fraction as a measure of contextuality}, Phys. Rev. Lett. \textbf{119}, 050504 (2017).
 \bibitem{Wigner} E. P. Wigner, in \emph{The Scientist Speculates} (1961).
 \bibitem{FR} D. Frauchiger, R. Renner, Nat. Commun. \textbf{9}, 3711 (2018).
 \bibitem{Brukner} \v C. Brukner, Entropy \textbf{20}, 350 (2018).
-\bibitem{Bohr} N. Bohr, Phys. Rev. \textbf{48}, 696 (1935).
+\bibitem{WBPW} L. Walleghem, R. S. Barbosa, M. F. Pusey, S. Weigert, \emph{A refined Frauchiger--Renner paradox based on strong contextuality}, Quantum (2026), doi:10.22331/q-2026-05-26-2116; arXiv:2409.05491.
 \bibitem{Heis} W. Heisenberg, \emph{Physics and Philosophy} (1958).
 \end{thebibliography}
 \end{document}

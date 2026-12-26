@@ -1,0 +1,12 @@
+== crit_1
+rays 117 pairs 204 triads 43 smallest other overlap 0.00022997529018167802
+uncolorable True critical True
+Jacobian incl. sum P: (326, 351) smallest singular value 3.4932793015198226e-16 largest 12.642470175377937
+  Newton residual 5.34e-15
+  Newton residual 8.49e-19
+  Newton residual 4.29e-22
+  Newton residual 3.94e-25
+  Newton residual 7.91e-29
+Kantorovich h = beta^2 L |F| at the double-precision point: 3.529755068500225e+18
+real flex 27 ; independent first-order changes of sum P along flexes 0
+all-ones vector in span of triads: True

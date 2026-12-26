@@ -18,6 +18,7 @@ SCRIPTS=(
   "verify_cert16|VERDICT: PASS"
   "spectrum_test2|spectrum_test2 PASS"
   "criterion|criterion PASS"
+  "mod2_cycle_counterexamples|mod2_cycle_counterexamples PASS"
   "Wformula|Wformula PASS"
   "close_T2_proof|^PASS$"
   "tmix_dindep|tmix_dindep PASS"

@@ -19,6 +19,12 @@
 # MINIMIZATION must search over Z_d. That is a false WITNESS, not a false VERDICT.
 #
 # SCOPE. Nothing here concerns Weyl families; for those see shadow_gap.py (V44).
+# CORRECTION 2026-12-22. This script is right about generic systems M x = gamma, but the
+# contextuality of a Weyl family is NOT the solvability of M x = gamma. The context phases are
+# s = -sum q + (d/2) b, so the system is M x = (d/2) gamma, and the argument above does not apply
+# to it. On Weyl families the mod-2 test is complete and NOT sound for d > 2
+# (mod2_cycle_counterexamples.py). Read "CORRECTS Paper B v1" with that in mind: v1 was right that
+# a mod-2 cycle can be a false certificate. Its 28.6% figure has not been re-checked.
 #
 # Expect: "shadow_soundness_exact PASS". Exit 1 on any failure. ~25 s.
 

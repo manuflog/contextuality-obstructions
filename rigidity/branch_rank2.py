@@ -1,5 +1,11 @@
 #!/usr/bin/env python3
 """
+CORRECTION (December 2026): the bound flex_R - flex_skew <= d-1 and the rank inequality
+rank(A) >= rank(B) described below as open are FALSE. The ten integer rays of petersen_rankAB.py,
+whose orthogonality graph is the Petersen graph in d = 3, give rank A = 14, rank B = 15, flex_R = 3,
+flex_skew = 0 (EXACT). The identity, the 2-degenerate case and the 3-core reduction remain correct.
+See the flagship paper, Remark rem:petersen.
+
 BRANCH RANK2 — closing the theta-graph subclass, and a much larger one: 2-DEGENERATE graphs.
 
 CONTEXT (read `BRANCH_RANK_INEQ.md` / `branch_rank_ineq.py` FIRST; both reused via import,

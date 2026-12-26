@@ -1,5 +1,11 @@
 #!/usr/bin/env python3
 """
+CORRECTION (December 2026): the bound flex_R - flex_skew <= d-1 and the rank inequality
+rank(A) >= rank(B) described below as open are FALSE. The ten integer rays of petersen_rankAB.py,
+whose orthogonality graph is the Petersen graph in d = 3, give rank A = 14, rank B = 15, flex_R = 3,
+flex_skew = 0 (EXACT). The identity, the 2-degenerate case and the 3-core reduction remain correct.
+See the flagship paper, Remark rem:petersen.
+
 Open Problem "Hermitian-vs-bilinear" — comparison theorem between the Hermitian flex (flex_skew)
 and the classical real bilinear orthogonal-representation (OR) rigidity (flex_R), across many
 graphs and dimensions (2026-07-17).

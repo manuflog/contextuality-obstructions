@@ -6,7 +6,9 @@ authors:
     given-names: "Manuel"
     email: "manuel.flores@columbia.edu"
     orcid: "https://orcid.org/0009-0006-8246-0343"
-date-released: "2026-07-05"
+version: "1.3.0"
+date-released: "2026-12-26"
+doi: "10.5281/zenodo.21498498"
 license: Apache-2.0
 repository-code: "https://github.com/manuflog/contextuality-obstructions"
 keywords:

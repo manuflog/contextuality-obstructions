@@ -1,0 +1,6 @@
+rays (x sqrt2 or 2):
+[[0, 0, 0, 2], [0, 0, 1, 1], [0, 1, 1, 0], [1, -1, -1, -1], [1, -1, -1, 1], [1, -1, 0, 0], [1, -1, 1, -1], [1, -1, 1, 1], [1, 0, 0, -1], [2, 0, 0, 0], [1, 0, 0, 1], [1, 0, 1, 0], [1, 1, 1, -1], [1, 1, 1, 1]]
+edges 31 {'rankA': 31, 'rankB': 30, 'r': 1, 'flexR': 5, 'flexS': 3}
+generic mixed flex x+iy: residuals (real block, skew block) (np.float64(6.809586685421197e-15), np.float64(0.006950048439005956))
+pure real flex: (np.float64(1.569599870797705e-15), np.float64(0.0))  pure skew flex: (np.float64(6.481805642452178e-15), np.float64(0.0))
+trivial mixed motion: (np.float64(8.578655307572041e-14), np.float64(2.968596029683094e-14))

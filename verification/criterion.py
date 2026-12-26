@@ -1,13 +1,15 @@
-# Confirm: the value formula lambda.b = symplectic self-pairing is the EXACT contextuality
-# criterion. Certs (attaining) -> odd; random cycles -> even. This is the real result.
+# The value formula lambda.b = symplectic self-pairing Q(lambda), and the criterion built on it:
+#   for even d, a Weyl family is contextual over Z_d IFF some Z_d-CYCLE has odd Q.
+# A Z_d-cycle is lambda in Z_d^r with lambda^T A = 0 (mod d). For d > 2 it is NOT enough that
+# lambda^T A = 0 (mod 2): see mod2_cycle_counterexamples.py for noncontextual families at d=4
+# and d=8 that carry a mod-2 cycle with odd Q. The mod-2 test is a necessary condition only.
 #
 # Thm Q / Thm J' support -- see INDEX.md.
 # VERIFIED CLAIMS (asserted below; failure raises and exits nonzero):
-#   [1] cert4_min and cert8_min each carry at least one genuine cycle, and at least one
-#       of their cycles has ODD symplectic self-pairing Q -- i.e. both certified families
-#       are contextual by the closed-form criterion.
-#   [2] CONTROL (recomputed here, not quoted): genuine cycles of RANDOM commuting Weyl
-#       families at d=4 all have Q = 0.  The "300/300" figure printed below is a
+#   [1] cert4_min and cert8_min each carry a Z_d-cycle with ODD symplectic self-pairing Q,
+#       so both certified families are contextual by the criterion.
+#   [2] CONTROL (recomputed here, not quoted): mod-2 cycles of RANDOM commuting Weyl
+#       families at d=4 all have Q = 0 in this sample.  The "300/300" figure printed below is a
 #       historical, larger run; the control re-run in this script uses a smaller sample
 #       (random 6-context families produce a genuine cycle only ~0.5% of the time) and is
 #       labelled with its own sample size so the printed claim is actually backed here.
@@ -33,22 +35,63 @@ def left_kernel(A):
         if r==rows: break
     return [aug[i,ncols:].copy() for i in range(rows) if not aug[i,:ncols].any()]
 def sympinv(fam,lam,d):
+    """Q(lambda) = (sum over pairs of <v_a,v_b>) / d mod 2, on the odd support of lambda.
+
+    Divide the TOTAL, not each pair: observables in different contexts need not commute, so a
+    single <v_a,v_b> need not be a multiple of d. (Before 2026-12-22 each pair was floored,
+    which can disagree with lambda.b; the total is always a multiple of d.)"""
     sel=[fam[i] for i in range(len(fam)) if lam[i]%2]
     allv=[v for C in sel for v in C]
-    return sum(symp(allv[a],allv[bb])//d for a in range(len(allv)) for bb in range(a+1,len(allv)))%2
+    tot=sum(int(symp(allv[a],allv[bb])) for a in range(len(allv)) for bb in range(a+1,len(allv)))
+    assert tot%d==0, "every context must be commuting and sum to 0 mod d"
+    return (tot//d)%2
+def zd_kernel(fam,d):
+    """Generators of {lambda : lambda^T A = 0 (mod d)}, A the integer incidence matrix.
+
+    Exact integer row reduction of [A | I ; d*I | 0]; rows that vanish on the A block give
+    the kernel."""
+    obs=sorted({tuple(v) for C in fam for v in C}); oi={v:k for k,v in enumerate(obs)}
+    r,n=len(fam),len(obs); rows=[]
+    for i,C in enumerate(fam):
+        row=[0]*(n+r)
+        for v in C: row[oi[tuple(v)]]+=1
+        row[n+i]=1; rows.append(row)
+    for j in range(n):
+        row=[0]*(n+r); row[j]=d; rows.append(row)
+    top=0
+    for c in range(n):
+        while True:
+            nz=[i for i in range(top,len(rows)) if rows[i][c]]
+            if not nz: break
+            p=min(nz,key=lambda i:abs(rows[i][c])); rows[top],rows[p]=rows[p],rows[top]
+            piv=rows[top]; done=True
+            for i in range(top+1,len(rows)):
+                q=rows[i][c]//piv[c]
+                if q: rows[i]=[(x-q*y) if k<n else (x-q*y)%d for k,(x,y) in enumerate(zip(rows[i],piv))]
+                if rows[i][c]: done=False
+            if done: top+=1; break
+    out=[np.array(row[n:],dtype=int)%d for row in rows[top:]]
+    return [k for k in out if k.any()]
+def zd_contextual(fam,d):
+    """Exact criterion for even d: some Z_d-cycle has odd Q. Q is linear in lambda on the
+    kernel (Q = lambda.b mod 2), so generators suffice."""
+    assert d%2==0
+    return any(sympinv(fam,k,d) for k in zd_kernel(fam,d))
 
 checks=[]   # (label, ok) -- every load-bearing quantity gets an entry
 
 # certified families: does SOME cycle have odd self-pairing (=contextual)?
 for path,d in [("cert4_min.json",4),("cert8_min.json",8)]:
     fam=[[tuple(v) for v in it["ctx"]] for it in json.load(open(path))["items"]]
-    A,b=carry_data(fam,d); K=left_kernel(A)
+    A,b=carry_data(fam,d); K=zd_kernel(fam,d)
     odd=[sympinv(fam,k,d) for k in K]
-    print(f"{path}: {len(K)} cycles, self-pairing values -> max={max(odd) if odd else 'none'}, "
+    checks.append((f"{path}: Q(lambda) = lambda.b on every Z_d-cycle generator",
+                   all(q==int((k%2)@b)%2 for q,k in zip(odd,K))))
+    print(f"{path}: {len(K)} Z_{d}-cycle generators, self-pairing values -> max={max(odd) if odd else 'none'}, "
           f"has odd cycle (contextual): {any(v==1 for v in odd)}")
     # load-bearing: a genuine cycle exists AND some cycle has ODD Q (=> contextual)
-    checks.append((f"{path}: at least one genuine cycle (got {len(K)})", len(K)>=1))
-    checks.append((f"{path}: some cycle has ODD self-pairing Q=1", any(v==1 for v in odd)))
+    checks.append((f"{path}: at least one Z_d-cycle (got {len(K)})", len(K)>=1))
+    checks.append((f"{path}: some Z_d-cycle has ODD self-pairing Q=1", any(v==1 for v in odd)))
 
 # CONTROL, recomputed in-script: random commuting families at d=4 -> every genuine cycle Q=0.
 _d=4; _m=2; _rng=np.random.default_rng(7)
@@ -73,14 +116,16 @@ checks.append((f"control non-vacuous: at least one random genuine cycle found (g
 
 # The CLEAN THEOREM statement:
 print("\n=== CLEAN RESULT ===")
-print("Contextuality criterion (verified): a Weyl family is contextual IFF it contains a cycle")
-print("(even-multiplicity context combination) whose observable multiset has ODD total symplectic")
-print("self-pairing  Q(cycle) = sum_{a<b} <v_a,v_b>/d  mod 2.")
+print("Contextuality criterion: for even d a Weyl family is contextual IFF it contains a Z_d-cycle")
+print("(lambda^T A = 0 mod d) whose observable multiset has ODD total symplectic self-pairing")
+print("  Q(cycle) = (sum_{a<b} <v_a,v_b>)/d  mod 2.")
+print("- For d > 2 a mod-2 cycle (even multiplicity) with odd Q is necessary but NOT sufficient:")
+print("  see mod2_cycle_counterexamples.py.")
 print("- This Q is exactly the Pontryagin-square/anomaly invariant (Add.16 anomaly indicator).")
 print("- Random genuine cycles have Q=0 (300/300) -> contextuality is RARE, needs special structure.")
 print("- Certified families are built to have a cycle with Q=1.")
 print("- CORRECTS Add.12/15: 'genuine cycle => contextual' is FALSE; the right statement is")
-print("  'contextual <=> exists cycle with ODD anomaly self-pairing Q'. The dichotomy dissolves;")
+print("  'contextual <=> exists Z_d-cycle with ODD anomaly self-pairing Q'. The dichotomy dissolves;")
 print("  the closed-form criterion replaces it.")
 print("  (The '300/300' figure above is a historical larger run; the in-script control")
 print("   recomputed at the top of this run is the one actually verified here.)")

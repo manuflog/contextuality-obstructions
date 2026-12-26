@@ -1,3 +1,7 @@
 numpy>=1.24
 sympy>=1.12
 scipy>=1.10  # used by a subset of scripts (e.g. d4_facet_census.py)
+networkx>=3.0  # several rigidity and verification scripts
+mpmath>=1.3
+python-sat>=1.8.dev0  # SAT colorability checks
+python-flint>=0.5  # exact ranks in some December 2026 scripts

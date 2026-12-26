@@ -119,7 +119,7 @@ FSCD 2024** (arXiv:2603.12197), which directly anticipates the two flagship Pape
   (1102.0264).
 - **Precise difference.** Novelty is in the *specific* categorical object — a category whose
   invertible switches form a subgroupoid and which carries the program's `U(1)` cocycle, plus the
-  gauge-robust `Z_2` switching invariant (`+1` on Weyl-switch loops, `−1` on the MUB triangle) tied to
+  gauge-robust `Z_2` switching invariant (`+1` on Weyl-switch loops, `−1` on the MUB triangle with switches H, S) tied to
   the Wigner-friend `−i`. The notion "relative facts" and "context category" are not new; their fusion
   with the extension cocycle and the concrete `Z_2` loop invariant is the contribution.
 - **Novelty confidence: medium.** The architecture is a new assembly of established components; the

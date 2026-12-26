@@ -23,6 +23,7 @@
 \newcommand{\Ecat}{\mathcal E}
 \newcommand{\Oc}{\mathbb O}
 \newcommand{\Sw}{\mathrm{Sw}}
+\newcommand{\Swt}{\widetilde{\mathrm{Sw}}}
 \newcommand{\Ctx}{\mathsf{Ctx}}
 \newcommand{\Gpd}{\mathbf{Gpd}}
 \newcommand{\Cat}{\mathbf{Cat}}
@@ -237,8 +238,8 @@ invertible. \end{proof}
 The gauge $\Gamma$ is the phase/Weyl ambiguity of the section \eqref{eq:weyl}. Quotient\-ing
 by it makes objects ``contexts'' rather than ``sectioned contexts,'' and is exactly the
 freedom under which the raw holonomy $\hol$ is defined only up to sign while $\hol^2$ is
-invariant (\S\ref{sec:holonomy}). The $\U(1)$ cocycle lives on this groupoid as a
-central extension datum recording that quotient (\S\ref{sec:cocycle}).
+invariant (\S\ref{sec:holonomy}). The $\U(1)$ cocycle lives one step above, on the groupoid
+$\Swt(\K)$ in which switches are taken modulo scalars only (\S\ref{sec:cocycle}).
 \end{remark}
 
 \section{The total category \texorpdfstring{$\Oc$}{O} as a Grothendieck opfibration}
@@ -389,7 +390,7 @@ switches touching the ancilla that are not of the form $-\otimes I$). Thus refin
 embeds each observer's switch groupoid into the larger one.
 
 \paragraph{(R2) On the $\U(1)$ cocycle (on the nose). \STC}
-Let $c_{\K}$ denote the enlarged Weyl cocycle \eqref{eq:weyl} on $\Sw(\K)$.
+Let $c_{\K}$ denote the enlarged Weyl cocycle \eqref{eq:weyl} on $\Swt(\K)$, the switches modulo scalars (Definition~\ref{def:cocycle}).
 
 \begin{lemma}[Pullback of the cocycle]\label{lem:pull}
 $\pushf e$ pulls the cocycle back strictly: $\pushf e^{\,\ast}c_{\K_{\iota'}}=c_{\K_\iota}$.
@@ -453,12 +454,15 @@ the natural home is an \emph{op}fibration (covariant reindexing of fibers) carry
 We can now state precisely where the cocycle lives and why.
 
 \begin{definition}[Fiberwise cocycle / reindexing-compatible section]\label{def:cocycle}
-For each enlargement $\iota$ let $c_{\K_\iota}\in Z^2(\Sw(\K_\iota);\U(1))$ be the
+Let $\Swt(\K)$ have the same objects as $\Sw(\K)$ and, as arrows, context-carrying Clifford unitaries
+modulo scalars only; $\Sw(\K)$ is its quotient by the Weyl gauge $\Gamma$. (An arrow of $\Sw(\K)$ has no
+well-defined image in $\PU(\K)$, so the cocycle cannot be defined there.)
+For each enlargement $\iota$ let $c_{\K_\iota}\in Z^2(\Swt(\K_\iota);\U(1))$ be the
 enlarged Weyl cocycle, i.e. the $2$-cocycle of the central extension
-$\U(1)\to\U(\K_\iota)\to\PU(\K_\iota)$ restricted along the switch groupoid, normalized
+$\U(1)\to\U(\K_\iota)\to\PU(\K_\iota)$ restricted along $\Swt(\K_\iota)$, normalized
 on Weyl operators by \eqref{eq:weyl}. The family
 $\{c_{\K_\iota}\}_{\iota\in\Ecat}$ is a \emph{reindexing-compatible section} of the
-contravariant assignment $\iota\mapsto Z^2(\Sw(\K_\iota);\U(1))$: by
+contravariant assignment $\iota\mapsto Z^2(\Swt(\K_\iota);\U(1))$: by
 Lemma~\ref{lem:pull},
 \begin{equation}\label{eq:section}
 \pushf e^{\,\ast}c_{\K_{\iota'}}=c_{\K_\iota}\qquad\text{for every refinement } e.
@@ -468,7 +472,7 @@ Lemma~\ref{lem:pull},
 \begin{theorem}[Location of the cocycle]\label{thm:location}
 The $\U(1)$ cocycle lives \emph{on the switch subgroupoid, fiberwise, as the
 reindexing-compatible section \eqref{eq:section}} --- equivalently, as a $\U(1)$-central
-extension of the vertical subcategory $\Sw(\Oc)$ that is refinement-equivariant. It does
+extension of $\Swt(\Oc):=\bigsqcup_\iota\Swt(\K_\iota)$, the switches taken modulo scalars, that is refinement-equivariant. It does
 \emph{not} live on the whole category $\Oc$ as an ordinary group/groupoid $2$-cocycle.
 \STC{} (fiberwise existence and compatibility). The assembly into a single class on all
 of $\Oc$ is \STG{} (see below).
@@ -478,8 +482,8 @@ of $\Oc$ is \STG{} (see below).
 a central extension, and holonomy of a loop requires the loop to be \emph{invertible}.
 Only the vertical (switch) arrows are invertible (Theorem~\ref{thm:subgpd}); the
 non-invertible refinements cannot carry holonomy, only pull the cocycle back
-(Lemma~\ref{lem:pull}). Hence the natural carrier is $\Sw(\Oc)=\bigsqcup_\iota
-\Sw(\K_\iota)$, one central extension per fiber.
+(Lemma~\ref{lem:pull}). Hence the natural carrier is $\Swt(\Oc)=\bigsqcup_\iota
+\Swt(\K_\iota)$, one central extension per fiber.
 
 \emph{Why fiberwise-plus-compatible rather than global.} A single $2$-cocycle on the
 whole category $\Oc$ would be an element of a cohomology theory of $\Oc$ that accepts
@@ -517,9 +521,10 @@ set
 
 \begin{lemma}[Holonomy is a fiber invariant; $\hol^2$ is gauge-robust]\label{lem:holinv}
 $\hol$ is defined for invertible switch loops only. $\hol$ itself is section-dependent
-(changes by $\pm1$ under Weyl regauging of any switch and by the choice of closer), but
-$\hol^2\in\{\pm1\}$ is invariant under Weyl regauging and closer choice, hence a
-well-defined $\Zt$-valued function on switch loops. \STC{} (Paper D
+(changes by $\pm1$ under Weyl regauging of any switch), but
+$\hol^2$ is invariant under Weyl regauging and closer choice. It takes values in $\{\pm1\}$ on words in
+$H$, $S=\mathrm{diag}(1,i)$ and Weyl switches, where it is the parity of $S$; it depends on these unitary lifts, not only on
+the contexts visited. \STC{} (Paper D
 Lemma~2; every Weyl element has $\det=\pm1$ and closers are special unitary;
 machine-checked over all $16$ Weyl elements, \texttt{observer\_groupoid.py} part~B).
 \end{lemma}
@@ -529,23 +534,21 @@ Let $\gamma$ be a switch loop in $\Sw(\K_\iota)$ and $e:\iota\to\iota'$ a refine
 Then:
 \begin{enumerate}[label=(\roman*),leftmargin=2em]
 \item \emph{Holonomy} is the trace of going \emph{around an invertible loop inside one
-fiber}; it is a number in $\U(1)$ (resp. $\hol^2\in\Zt$).
+fiber}; it is a number in $\U(1)$.
 \item \emph{Pullback along a refinement} is the functor $\pushf e$ \emph{between
 different fibers}; a refinement is not a loop and has no holonomy of its own.
-\item The two interact by \emph{preservation}: $\hol(\pushf e\gamma)=\hol(\gamma)$ and
-$\hol^2(\pushf e\gamma)=\hol^2(\gamma)$, because $\pushf e$ preserves the cocycle on the
-nose (Lemma~\ref{lem:pull}) and $\det(A\otimes I_n)=\det(A)^n$ with the closer
-scaled accordingly, so the $\Zt$ residue is unchanged.
+\item The two interact as follows: $\pushf e$ preserves the cocycle on the
+nose (Lemma~\ref{lem:pull}), but $\det(A\otimes I_n)=\det(A)^n$, so
+$\hol(\pushf e\gamma)=\hol(\gamma)^n$. Where $\hol^2=\pm1$, this sign is unchanged for odd $n$ and becomes $+1$ for
+even $n$. (Earlier versions said it is always unchanged; that is false.)
 \end{enumerate}
-\STC{} (i)--(ii) by definition; (iii) \STC{} for the $\hol^2$ residue, \STS{} for the
-raw $\hol$ phase where the ancilla dimension enters $\det(A\otimes I_n)=\det(A)^n$ and
-one must track the closer normalization.
+\STC{} (i)--(ii) by definition; (iii) \STC{} by the determinant formula.
 \end{proposition}
 
 \noindent
 The upshot, which the ``groupoid'' error obscured: \emph{moving the cut is not
 traversing a loop.} Refinement is pullback-along-an-embedding between fibers; it
-transports holonomy but is not itself a holonomy. Only genuine switch loops --- the
+raises the determinant holonomy to the power of the ancilla dimension but is not itself a holonomy. Only genuine switch loops --- the
 friend rotating her basis and returning --- have holonomy. This is why holonomy is
 defined solely on the switch subgroupoid.
 
@@ -568,20 +571,20 @@ $\K_\iota$ and every outcome effect $E$ measured in the switched context,
 Refinement changes no Born probability; friend and Wigner assign identical statistics.
 \item \textbf{Ray-level (projective) equivalence \STC.} The square below commutes
 \emph{strictly} in $\Oc$ (equivalently at the $\PU$/density-operator level): the
-comparison map $R=\rho_e$ intertwines the friend and Wigner descriptions, and the
-ray-level holonomy of the switch loop is $+1$ (hardware-measured on \texttt{ibm\_fez}:
+comparison map $R=\rho_e$ intertwines the friend and Wigner descriptions. For the
+mutually-unbiased triangle the ray-level holonomy is $+1$ (\cite{note}; hardware-measured on \texttt{ibm\_fez}:
 loop phase $-2.9^\circ\pm1.6^\circ$).
 \item \textbf{Section-dependent phase \STC.} Lifting rays to vectors (choosing a
 determinant section) makes the comparison defined only up to $\U(1)$: around a closed
 switch loop $\gamma$ the section phase is exactly the holonomy $\hol(\gamma)$
 (Definition~\ref{def:hol}); for the mutually-unbiased triangle $\hol=-i$ in the Clifford
-section. This phase is bookkeeping, not statistics.
-\item \textbf{Cohomology-class invariance \STC.} The gauge-robust residue
-$\hol^2(\gamma)\in\Zt$ and the obstruction class $[\theta]$ are unchanged by the move
-and by re-sectioning (Lemma~\ref{lem:holinv}, Proposition~\ref{prop:classpull}).
+section on the friend's factor, and $\hol^n$ after a refinement by an $n$-dimensional ancilla. This phase is bookkeeping, not statistics.
+\item \textbf{Cohomology-class invariance \STC.} The obstruction class $[\theta]$ is unchanged by the move and by
+re-sectioning. The number $\hol^2(\gamma)$ is unchanged by re-sectioning, but not by the move: it is
+taken on the original factor (Lemma~\ref{lem:holinv}, Proposition~\ref{prop:classpull}).
 \item \textbf{Interpretive conclusion --- \emph{interpretation, not theorem}.} ``The
 cut may be moved without empirical consequence, the section bookkeeping recording the
-move as a $\U(1)$ phase whose invariant residue is the class.'' This is the reading the
+move as a $\U(1)$ phase, with the class unchanged.'' This is the reading the
 formalism \emph{supports}; it is labeled interpretation and is not claimed unique
 (\S\ref{sec:copenhagen}).
 \end{enumerate}
@@ -592,12 +595,12 @@ formalism \emph{supports}; it is labeled interpretation and is not claimed uniqu
 \textbf{(2)} Strict commutativity of the square is
 Proposition~\ref{prop:fact}/\eqref{eq:comp}: $(\id_{\iota'},[U\otimes
 I])\circ(e,[I])=(e,[U\otimes I])=(e,\pushf e[U])=\rho_e\circ(\text{lift of }s)$ at the
-level of gauge classes (rays). The measured ray-level loop phase is $+1$ by
-Lemma~\ref{lem:holinv} applied at the $\PU$ level.
+level of gauge classes (rays). The ray-level value $+1$ for the
+mutually-unbiased triangle is computed in \cite{note}.
 \textbf{(3)} Choosing a determinant section is a set-theoretic lift
 $\PU\to\U$; its failure to be a functor around $\gamma$ is precisely $\hol(\gamma)$
 (Definition~\ref{def:hol}), section-dependent by Lemma~\ref{lem:holinv}.
-\textbf{(4)} $\hol^2$ and $[\theta]$ are the gauge-/section-invariants of
+\textbf{(4)} $\hol^2$ (on a fixed enlargement) and $[\theta]$ are the gauge-/section-invariants of
 Lemma~\ref{lem:holinv} and Proposition~\ref{prop:classpull}.
 \textbf{(5)} is flagged as interpretation. \end{proof}
 
@@ -618,8 +621,8 @@ Lemma~\ref{lem:holinv} and Proposition~\ref{prop:classpull}.
 invertible); vertical arrows are the refinement (moving the cut, non-invertible).
 \textbf{At ray level} (Theorem~\ref{thm:cut}(2)) the square commutes on the nose.
 \textbf{At vector/section level} (Theorem~\ref{thm:cut}(3)) it commutes up to a $\U(1)$
-phase; \textbf{around a closed switch loop} that phase is $\hol$, with invariant residue
-$\hol^2$ (Theorem~\ref{thm:cut}(4)). The square is the naturality square of the induced
+phase; \textbf{around a closed switch loop} that phase is $\hol$ in the upper row and
+$\hol^n$ in the lower row. The square is the naturality square of the induced
 double category (Shulman \cite{Shulman}); we use it here only as a picture of the exact
 statement.
 
@@ -636,8 +639,8 @@ member is L\"uders). Those are the boundaries of the claim.
 
 \begin{proposition}[Scope, explicit]\label{prop:scope}
 The architecture of \S\S\ref{sec:choice}--\ref{sec:cut} is
-\emph{Copenhagen-compatible}: local classicality per context, complementarity as
-holonomy of switch loops, relative facts as fiberwise value assignments obstructed
+\emph{Copenhagen-compatible}: local classicality per context, the holonomy of
+switch loops, relative facts as fiberwise value assignments obstructed
 globally, and the movable cut as pullback-along-refinement, are all theorems of the
 stated finite-Weyl axioms. It does \emph{not} establish that Copenhagen is the unique
 interpretation consistent with these structures. Everything proved here is available to
@@ -676,8 +679,8 @@ Obstruction-\emph{class} pullback (Prop.~\ref{prop:classpull}) & \STC{} cocycle 
 Cocycle located: fiberwise, switch subgroupoid, compatible section (Thm.~\ref{thm:location}) & \STC\\
 Single class on all of $\Oc$ ($H^2(N\Oc;\U(1))$, Baues--Wirsching) (Rem.~\ref{rem:gerbe}) & \STG\\
 $\U(1)$-gerbe over $\Ecat$ packaging (Rem.~\ref{rem:gerbe}) & \STG\\
-Holonomy defined on switch loops; $\hol^2\in\Zt$ gauge-robust (Lem.~\ref{lem:holinv}) & \STC{} \cite{paperD}\\
-Holonomy $\neq$ pullback; preservation $\hol(\pushf e\gamma)=\hol(\gamma)$ (Prop.~\ref{prop:holvspull}) & \STC{}/\STS\\
+Holonomy defined on switch loops; $\hol^2$ invariant under Weyl regauging (Lem.~\ref{lem:holinv}) & \STC{} \cite{paperD}\\
+Holonomy $\neq$ pullback; $\hol(\pushf e\gamma)=\hol(\gamma)^n$ (Prop.~\ref{prop:holvspull}) & \STC\\
 Movable cut, levels (1)--(4) (Thm.~\ref{thm:cut}) & \STC\\
 Movable cut, level (5) interpretive & interpretation\\
 Copenhagen scope statement (Prop.~\ref{prop:scope}) & \STC\\

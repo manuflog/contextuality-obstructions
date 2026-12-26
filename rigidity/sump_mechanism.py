@@ -1,5 +1,13 @@
 #!/usr/bin/env python3
 """
+NOTE (December 2026): the orbit/Schur argument below explains the value 11 at the real Peres point.
+On the whole circle (indeed in every realization of the Peres-33 graph) the identity follows from the
+graph alone: give the 16 triads coefficients -1 (axis triad), 0 (axis + two face diagonals) and 1
+(the other 12); every ray is then counted once, so sum_j P_j = (12 - 1) I = 11 I, and the orbit sums
+1, 2, 4, 4 follow the same way. A partition into 11 triads does not exist, so a negative coefficient is
+needed. See the flagship paper, Proposition prop:mechanisms; the conjecture that flexes always preserve
+sum P = cI (D3) is false (Remark conj:witness).
+
 B1 — SESSION 11: the mechanism behind  sum_j P_j = 11 I  for Peres-33 (Open Problem 1).
 
 Claim (Schur/orbit mechanism, EXACT over Q(sqrt2)):

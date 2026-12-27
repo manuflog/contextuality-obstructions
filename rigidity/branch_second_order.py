@@ -1,5 +1,11 @@
 #!/usr/bin/env python3
 """
+CORRECTION (December 2026): the COROLLARY below ("isostatic => automatically 2nd-order flexible")
+holds only for PURE real-block or PURE skew-block flexes. For a mixed flex x + i y the imaginary part
+of Q is tested against the skew block's stresses and can fail: secondorder_mixed_peres24_14.py shows
+a 14-ray subset of Peres-24 (31 pairs, stress-free real block) with a second-order blocked mixed flex
+(NUMERICAL). The Peres-33 flex is pure skew, so its second-order check is unaffected.
+
 BRANCH O — branch_second_order.py — the SECOND-ORDER / finite-flex layer for orthogonal
 representations (does an infinitesimal flex w1 actually INTEGRATE to a finite motion, or is
 it "blocked" at second order — infinitesimally flexible but rigid)?

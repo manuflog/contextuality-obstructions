@@ -7,21 +7,29 @@
 [circle geometry](https://doi.org/10.5281/zenodo.21498342) ·
 [alphabet theorems](https://doi.org/10.5281/zenodo.21498385) ·
 [a second KS circle, in dimension four](https://doi.org/10.5281/zenodo.21516711) ·
-[a tower of KS circles, and the maximal-Galois holonomy law](https://doi.org/10.5281/zenodo.21680457)
+[a tower of KS circles](https://doi.org/10.5281/zenodo.21680457) ·
+[non-rigid critical KS sets, d = 4 to 12](https://doi.org/10.5281/zenodo.25668658)
 
-The tower paper (posted 2026-07-29) climbs the family to dimensions 4, 6, 8, 10 and 12 and shows
-the Wilczek–Zee holonomy has full symmetric Galois group $S_d$ at every even rung built, for cores
-with irreducible coupling. It went out only after two adversarial gate passes; the first found a
-theorem that was **false as stated** — universally quantified over a class containing a
-counterexample the same paper exhibits — and the second found that the repair was still too weak.
-Both are recorded in [`arxiv/JUDGEMENT_LOG.md`](arxiv/JUDGEMENT_LOG.md) rather than quietly fixed.
+The tower paper (version 3, December 2026) climbs the family to dimensions 4, 6, 8, 10 and 12. For
+the cores built there the Wilczek–Zee holonomy has the full symmetric Galois group $S_d$. This is
+data of the chosen core and lift, **not a law**: version 2 conjectured it for every core with
+irreducible coupling, and two cores at $d=4$ refute that.
+
+**December 2026 corrections.** The new versions of the papers correct false statements of the July
+versions. Each paper lists its own in a "Changes" or "Corrections" paragraph.
 
 **Obstruction program (Zenodo, CC BY 4.0, posted 2026-07-27):**
 [Paper A — MASA context stack](https://doi.org/10.5281/zenodo.21630431) ·
 [Paper B — obstruction spectrum](https://doi.org/10.5281/zenodo.21630630) ·
 [Paper C — what contextual holonomy detects](https://doi.org/10.5281/zenodo.21633744) ·
 [Paper D — observer-context category](https://doi.org/10.5281/zenodo.21630697) ·
-[Note — local validity (v3)](https://doi.org/10.5281/zenodo.21630739)
+[Note — local validity](https://doi.org/10.5281/zenodo.21630739) ·
+[Peres–Mermin local systems](https://doi.org/10.5281/zenodo.25668656) ·
+[Weyl certificates at d = 8, 16, 32](https://doi.org/10.5281/zenodo.25668660) ·
+[What state-independent Weyl tests certify about a qudit](https://doi.org/10.5281/zenodo.25668662)
+
+**Kochen–Specker pools (December 2026):** six further papers, with their own code in
+[kochen-specker-pools](https://github.com/manuflog/kochen-specker-pools).
 
 Paper C was held back from the first batch and went up only after three adversarial review
 passes; what each pass found, and how each item was closed, is in
@@ -31,7 +39,7 @@ two of its sweeps drew no positive instances at all. One item is **not** closed 
 Paper B, which cites a false-certificate artifact that is not in the repository; that is recorded
 too.
 
-Repository archive: [10.5281/zenodo.21498498](https://doi.org/10.5281/zenodo.21498498) (**v1.1.0**, 2026-07-27; v1.0.0 is superseded)
+Repository archive: [10.5281/zenodo.21498498](https://doi.org/10.5281/zenodo.21498498) (concept DOI; it always resolves to the current version)
 
 Reproducibility and artifact companion for a research program framing quantum contextuality as
 central-extension / stack-cohomological obstructions. The companion papers, their machine-checkable
@@ -52,14 +60,14 @@ verifications, hardware validation, and the supporting software package.
   The carry invariant has the algebraic form of a Pontryagin-square quadratic refinement.
 - **Paper C — *What Contextual Holonomy Detects*.**
   The state sector: the $d=2$ codeword-polytope classification with the exact contextual-fraction
-  formula, the $d=4$ tower laws, $\tau$-necessity, and the complete $d=4$ facet census
+  formula, the $d=4$ tower laws, $\tau$-necessity (verified on twelve states, not proved in general), and the complete $d=4$ facet census
   (61 classes, 23,256 facets, derived twice by independent methods). Carries **Retraction 1**,
   withdrawing an earlier "Tsirelson's $\sqrt2$ sits in the tier-two bounds" reading as a
   normalization artifact — every facet functional in the census is rational.
 - **Paper D — *The Observer-Context Category*.**
   Relative facts, the gauge-robust $\mathbb{Z}_2$ switching invariant, the movable cut, and the
   localization of the Frauchiger–Renner cycle.
-- **Note — *Local Validity and Contextual Holonomy* (v3).**
+- **Note — *Local Validity and Contextual Holonomy*.**
   The synthesis: the Copenhagen commitments stated as five structural tenets, each a theorem of the
   companion papers, with every claim mapped to a verification script.
 
@@ -107,7 +115,7 @@ verifications, hardware validation, and the supporting software package.
 cd verification
 python verify_cert8.py      # Paper B attainment, d=8:  ALL CHECKS PASS (S=4)
 python verify_cert16.py     # Paper B attainment, d=16: PASS (S=8)
-python criterion.py         # Paper B Thm Q: closed-form odd-Q criterion
+python criterion.py         # Paper B Thm Q: odd-Q criterion on Z_d-cycles
 python Wformula.py          # Paper B Thm W: value-bit formula, 0 violations
 python thmG_general.py      # Paper A Thm G: order exactly n (dimension-independent)
 python d4_facet_census.py   # Paper C census: 61 classes / 23,256 facets, on-hull lemma
@@ -130,14 +138,13 @@ This repository is dual-licensed:
 ## Requirements
 Python 3.10+, `numpy`, `sympy`; a few scripts additionally use `scipy`
 (`verification/requirements.txt`). The core canonical set runs with
-`bash verification/run_all.sh` (expect `12/12 canonical verifications passed`); every other script is
+`bash verification/run_all.sh` (expect `23/23 canonical verifications passed`); every other script is
 standalone with its expected output pinned in `INDEX.md`.
 
 ## Status & honesty
 Claims are labelled verified / analytic / open in `verification/INDEX.md` and in the papers.
 See `CLAIMS.md` (per-claim status + external dependencies), `KNOWN_LIMITATIONS.md`, `PROOF_DEPENDENCIES.md`, and `REPRODUCIBILITY.md`. An independent, no-shared-code re-derivation of the core lives in `independent_verification/`.
-Open problems are flagged as such there (e.g. the scenario-paired classification and tower
-conjectures; Paper B generativity closed form; Paper A Yu–Oh scope / gerbe refinement; the
+Open problems are flagged as such there (e.g. Paper B generativity closed form; Paper A Yu–Oh scope / gerbe refinement; the
 general-$d$ facet census; the cohomological home of KCBS-type contextuality). Retractions and
 corrections are recorded, not erased — the ledger includes retracted claims and the artifacts that
 caused them. This companion contains no internal working notes — only the papers, the canonical

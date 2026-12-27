@@ -1,11 +1,18 @@
-# V44 - THE ODD-Q SHADOW: SOUND BUT NOT COMPLETE (reconstructing Paper B Prop. 9's
+# V44 - THE ODD-Q SHADOW ON WEYL FAMILIES (reconstructing Paper B Prop. 9's
 # missing artifacts; gap_char.py / soundness.py / shadow_content.py / prove_Q.py were
 # cited by Paper B but never committed - paper-suite drift, pinned in INDEX).
 # Closed-triple Weyl families over Z_d, contexts (u,v,w=-u-v), pairwise commuting
 # (automatic), summing to 0 mod d. Exact notions:
 #   Z_d-contextual  <=>  exists u in Z_d^n, u.M = 0 (mod d), u.gamma != 0 (mod d)
 #   odd-Q shadow    <=>  exists mod-2 kernel vector lambda of M with lambda.b odd
-# where gamma(C)=sum_{i<j}<c_i,c_j>/d in Z_d and b = gamma mod 2 (carries).
+# where gamma(C)=sum_{i<j}<c_i,c_j>/d in Z_d and b = gamma mod 2 (carries). The code decides
+# Z_d-contextuality with the true matrix phases s = -sum q + (d/2) b, not with gamma.
+# CORRECTED 2026-12-22. On Weyl families the mod-2 shadow is COMPLETE (a Z_d-cycle of value d/2
+# has lambda.b odd, so its reduction is a mod-2 cycle with odd Q) but NOT SOUND for d > 2:
+# mod2_cycle_counterexamples.py pins noncontextual families with an odd mod-2 cycle at d=4 and
+# d=8. The random sweep below draws no contextual family and no odd cycle, so its zero count of
+# false certificates is vacuous. The label "SOUNDNESS violations" in the output counts
+# contextual families that the shadow misses.
 # Also re-verifies on every sample: Thm 8 identity (lambda.b == multiset Q) and
 # Thm 1 spectrum (dual pairings in {0, d/2}).
 import numpy as np, itertools
@@ -76,7 +83,8 @@ def analyze(F,d,m):
         Q=0
         for i in range(len(mult)):
             for j in range(i+1,len(mult)):
-                Q+=symp(mult[i],mult[j],m)//d
+                Q+=symp(mult[i],mult[j],m)
+        assert Q%d==0; Q//=d   # divide the total: cross-context pairs need not commute
         if (int(lam@b)%2)!=(Q%2): q_id_ok=False
         if int(lam@b)%2==1: oddQ=True
     # exact Z_d contextuality by vectorized dual enumeration

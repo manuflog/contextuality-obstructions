@@ -331,7 +331,7 @@ def concrete_flex(name, trials=4, seed0=0):
     n_x = sum(1 for r in core if any(c[1] != 0 for c in r))
     print(f"[concrete_flex:{name}] critical core: {len(core)} rays ({n_x} use x), "
           f"{len(cpairs)} pairs, {len(cbases)} bases  ({time.time()-t0:.2f}s)")
-    primes = find_primes_ring(B, C, count=2, below=200003)
+    primes = find_primes_ring(0, abs(B * B + 4 * C), count=4, below=1000003)  # primes must split Z[sqrt|B^2+4C|] (fixed Dec 2026)
     if dotfn is herm_dot:
         cert = exact_flex_hermitian_quadratic(core, B, C, primes)
     else:
@@ -493,7 +493,7 @@ def stable_core_and_test(mech_key, trials=1, ring_point=None, dsize=4, wall_budg
                   f"realizes the SAME KS-uncolorable graph for EVERY point of the {mech_key} "
                   f"variety => flex >= 1 by the forward lemma (MECHANISM_MODULI.md Task 2, "
                   f"generalized), PENDING the exact-flex mod-p bound below. ***")
-        primes = find_primes_ring(B, C, count=2, below=200003)
+        primes = find_primes_ring(0, abs(B * B + 4 * C), count=4, below=1000003)  # primes must split Z[sqrt|B^2+4C|] (fixed Dec 2026)
         if dotfn is herm_dot:
             cert = exact_flex_hermitian_quadratic(core_ring, B, C, primes)
         else:

@@ -8,9 +8,9 @@
 #   edge for ALL (theta, s1, s2) iff every bucket's integer coefficient sum is ZERO.
 # This is exactly "3393 coefficient sums vanish over Z" claimed by their torus stage, but
 # recomputed here with independent bucketing code.
-import sys
+import os, sys
 from collections import defaultdict
-sys.path.insert(0, '/sessions/friendly-exciting-ptolemy/mnt/contextuality-obstructions/rigidity')
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import branch_d6fourthorder as so4
 
 f6, fc, CFG = so4.f6, so4.fc, so4.CFG
@@ -19,7 +19,7 @@ V, d = CFG["exp_V"], CFG["d"]
 
 def cache_load(name):
     import json, os
-    p = f"/sessions/friendly-exciting-ptolemy/mnt/contextuality-obstructions/rigidity/{name}.cache.json"
+    p = os.path.join(os.path.dirname(os.path.abspath(__file__)), name + '.cache.json')
     return json.load(open(p)) if os.path.exists(p) else None
 
 pt = 'x5'

@@ -56,9 +56,7 @@ import numpy as np
 # ---------------------------------------------------------------------------------
 _HERE = os.path.dirname(os.path.abspath(__file__))
 _VER_CANDIDATES = [
-    os.path.abspath(os.path.join(_HERE, "..", "..", "verification")),
-    "/sessions/friendly-exciting-ptolemy/mnt/contextuality-obstructions/verification",
-    "/Users/manuflog/Developer/contextuality-obstructions/verification",
+    os.path.abspath(os.path.join(_HERE, "..", "verification")),
 ]
 VERDIR = next((p for p in _VER_CANDIDATES if os.path.isdir(p)), None)
 if VERDIR is None:

@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
 """
+CORRECTION (December 2026): the conjecture tested below is FALSE. The ten integer rays of
+petersen_rankAB.py, whose orthogonality graph is the Petersen graph in d = 3, give rank A = 14,
+rank B = 15, flex_R = 3 and flex_skew = 0, so flex_R - flex_skew = 3 > d - 1 (EXACT). The identity and
+the 2-degenerate case below remain correct; see the flagship paper, Remark rem:petersen.
+
 D-MINUS-1 BOUND — flex_R - flex_skew <= d-1 (new session, branch agent, 2026-07-17/18).
 
 TARGET (restated from the brief). At a faithful REAL realization of an exclusivity graph

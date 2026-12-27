@@ -10,7 +10,7 @@
 
 ## One-command check
 ```bash
-bash verification/run_all.sh        # 12/12 canonical verifications; exits nonzero on any failure
+bash verification/run_all.sh        # 23/23 canonical verifications; exits nonzero on any failure
 bash verification/check_stale_claims.sh   # guards against retracted phrases in active sources
 python3 independent_verification/independent_checks.py   # independent re-derivation + checksum
 ```
@@ -23,7 +23,7 @@ Highlights (all standalone: `python3 <script>.py`):
 ```
 verify_cert8.py / verify_cert16.py   Paper B attainment certificates (d=8 S=4, d=16 S=8)
 spectrum_test2.py                    odd-d ⇒ value {0}
-criterion.py                         closed-form odd-Q criterion
+criterion.py                         odd-Q criterion on Z_d-cycles
 Wformula.py                          value-bit formula (0/550)
 thmG_general.py                      Paper A order-n equivariant lemma (n=2..8)
 mu_d_valuation.py                    sharp local valuation μ_d / μ_{2d}

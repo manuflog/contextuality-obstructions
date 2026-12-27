@@ -1,6 +1,7 @@
 # V47 - TOWER CONJECTURE (note v3 Conj. 2) RESOLVED BY CASES. See INDEX.md entry.
 # Expected final line: 'c2_tower_probe done.' with A: all PASS, C: pinned d=3,7 naive-section
-# counterexamples + Weil cure, E: attained groups (exhaustive iff d=2 mod 4 or d=2).
+# counterexamples + Weil cure, E: attained groups (mu_12 if 3|d, else mu_4; exhaustive only at d=2, 6).
+# CORRECTION 2026-12-24: earlier headers said 'exhaustive iff d=2 mod 4'; false from d=10 (note v3.2 Thm conj:tower).
 #!/usr/bin/env python3
 # c2_tower_probe.py -- probe of CONJECTURE 2 ("Tower", note_v3_local_validity.tex):
 #   "Loop holonomies of Weyl families at local dimension d take values in mu_{2d};
@@ -193,7 +194,7 @@ def partD():
 # ---------- Part E: attained subgroups / tower verdict ----------
 def partE():
     print("== E: attained det-holonomy subgroup per even d (canonical tau-grid section) ==")
-    for d in (2, 4, 6, 8, 12, 16):
+    for d in (2, 4, 6, 8, 10, 12, 14, 16, 18):
         w, tau, X, Z, F, S = gates(d)
         exps = []
         for G in [X, Z, F, S] + [Mmult(a, d) for a in range(2, d) if np.gcd(a, d) == 1]:
@@ -202,6 +203,7 @@ def partE():
             exps.append(int(e))
         g = int(np.gcd.reduce(exps + [2*d]))
         order = 2*d // g if g else 1
+        assert order == (12 if d % 3 == 0 else 4), f"attained group at d={d} is mu_{order}"
         sigma = d*(d-1)*(2*d-1)//6
         tag = ("EXHAUSTIVE (= mu_2d)" if order == 2*d else
                f"NOT exhaustive: attained = mu_{order} < mu_{2*d}")

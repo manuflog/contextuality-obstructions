@@ -13,7 +13,7 @@ Spectrum Theorem  2S ≡ 0 (mod d)  →  value set {0, d/2} (even), {0} (odd)
         ├──► Corollary 2 (obstruction is one bit b(C))
         ├──► Theorem 4 (commutator-carry form)
         ├──► Theorem 8 (cycle value = symplectic self-pairing Q)  [Q≈Pontryagin square: algebraic form only]
-        ├──► Proposition 9 (odd-Q sound, possibly incomplete; Weyl faithfulness)
+        ├──► Proposition 9 (Z_d-cycles: exact; mod-2 cycles: complete, NOT sound for d>2)
         └──► Theorem 5 (Depth Rigidity)
 Attainment (Theorem 7)  →  **ROZF, Quantum 7, 979 (2023)**  +  explicit certs d=8,16 (this work)
 ```

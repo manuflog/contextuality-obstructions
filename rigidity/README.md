@@ -1,14 +1,13 @@
 # Rigidity–contextuality verification suite
 
-Verification scripts for the four published papers of the rigidity program
+Verification scripts for the papers of the rigidity program
 (M. Flores Gordillo, 2026):
 
 1. **Exact rigidity certificates for Kochen–Specker sets, the graded flex dictionary, and the
    Peres–Penrose circle** — https://doi.org/10.5281/zenodo.21488473
 2. **Geometry and arithmetic of the Kochen–Specker circle** —
    https://doi.org/10.5281/zenodo.21498342
-3. **The alphabet theorems: cancellation mechanisms, mechanism moduli, and the unique flexible
-   family of two-symbol Kochen–Specker sets** — https://doi.org/10.5281/zenodo.21498385
+3. **The alphabet theorems: Vanishing sums, conjugate closure and flexible Kochen–Specker witnesses** — https://doi.org/10.5281/zenodo.21498385
 4. **A second Kochen–Specker circle, in dimension four** —
    https://doi.org/10.5281/zenodo.21516711
 Every claim in the paper carries an evidence label (PROVED / EXACT / NUMERICAL / LITERATURE / OPEN);
@@ -46,8 +45,9 @@ self-checking and prints PASS/FAIL. Typical runtimes: under 10 s each; a few cen
 | `graph_survey.py` | broad (graph, d) flex survey |
 | `hermitian_bilinear.py` | the real block = classical bilinear OR-rigidity (two code paths) |
 | `flex_criterion.py` | Maxwell/stress counts do not predict the skew flex |
-| `dminus1_bound.py` | flex_ℝ−flex_skew ≤ d−1 reduced to rank(A)≥rank(B) |
-| `branch_rank_ineq.py` | rank(A)≥rank(B) counterexample hunt + the pseudoforest lemmas (imported by `branch_rank2.py`) |
+| `dminus1_bound.py` | the identity flex_ℝ−flex_skew = d−r−(rank A−rank B); the bound ≤ d−1 is false (see `petersen_rankAB.py`) |
+| `petersen_rankAB.py` | exact counterexample: Petersen graph in d=3, flex_ℝ−flex_skew = 3 |
+| `branch_rank_ineq.py` | rank(A)≥rank(B) counterexample hunt (the inequality is false in general; see `petersen_rankAB.py`) + the pseudoforest lemmas (imported by `branch_rank2.py`) |
 | `branch_rank2.py` | rank(A)=rank(B)=|E| proved for 2-degenerate graphs; 3-core reduction |
 | `branch_second_order.py` | second-order criterion; Peres-33's flex provably integrates |
 | `branch_global.py` | arithmetic points of the circle (real / ℤ[√−2] / Gaussian / no Eisenstein) |
@@ -88,3 +88,26 @@ theorem.
 `hardware_results/exp2_shortcut_ibm_fez_2026-07-22.ipynb` — constant-connection shortcut (no Trotter error, depth 74): multi-m fit slope 0.3155 vs exact 0.3094 (+2%), cross-machine consistent with marrakesh. See HARDWARE_RESULTS.md.
 mechanism_moduli.py -> mechanism audit of the census islands; forward flex theorem
 uniqueness_theorem.py -> certified coloring of the M3-line graph; the uniqueness theorem
+
+## Added December 2026
+Also used by: *A tower of Kochen–Specker circles: even-dimensional unimodular families and their holonomy* and *Non-rigid critical Kochen–Specker sets in dimensions four to twelve*.
+
+| script | certifies |
+|---|---|
+| `rank_exact.py`, `rank_exact_W2.py` (helpers `rankJ_circle.py`, `detlib.py`) | flagship: rank J = 156 on the whole circle (about 20 min) |
+| `bargmann_all.py` | circle: Bargmann windings of all 3,472 triples |
+| `circle_highdeg.py` | circle: integrality of the alphabet at higher-degree points |
+| `circle_exact.py` (helper `circle_sep.py`) | nonrigid: global separation of the circles at d = 6, 10, 12 and M9 |
+| `aut_pool_m9.py` | d=4: automorphism group of the M9 pool (needs nauty's `dreadnaut`) |
+| `d4_mechanisms_2026-12-24/` | d=4: the 21-ray free-pair set and Proposition noX (own README) |
+| `sixtorus.py` | tower, nonrigid: exact six-parameter torus of the 280-ray d=6 core (argument `d6galois_core_final.cache.json`) |
+| `d6torus_independent_check.py` | tower: independent check that all 3,393 coefficient buckets vanish |
+| `ds.py`, `h.py`, `hinge.py`, `explicit.py`, `hinge_examples.json` | nonrigid: direct sums and hinges |
+| `tc55_flex.py` (module `flex.py`), `tc55_exact_rank.py` | flagship, nonrigid: the Trandafir–Cabello 55-ray set has flex 0 (exact rank modulo a 61-bit prime) |
+| `round6_hidden_symmetry_mixed_flex.py`, `round6_flex_difference_unions.py` | tower Prop. hidden symmetry; flagship flex identity and mixed flex |
+| `branch_second_order.py`, `secondorder_mixed_peres24_14.py` | flagship: second-order test; the isostatic corollary holds for pure flexes only |
+| `d3_witness_2026-12-24/` | flagship: the 153-ray critical set whose flexes change sum P (own README) |
+| `sump_mechanism.py` | flagship: sum P = 11 I on Peres-33 as a signed count of triads |
+| `dminus1_bound.py`, `petersen_rankAB.py` | flagship: the bound flex_R - flex_skew <= d-1 is false (Petersen set) |
+| `tower_sd_counterexamples_2026-12-24/` | tower: two d=4 cores without S_d (own README) |
+| `branch_theta2.py`, `theta_proof.py` | Theta-coherence partial proof (paths fixed) |

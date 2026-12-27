@@ -81,7 +81,7 @@ representatives in $\{0,\dots,d-1\}$. Write
 \[
 q(v)=\sum_{i=1}^m a_ib_i,\qquad
 \beta(u,v)=\sum_{i=1}^m u_{b,i}\,v_{a,i},\qquad
-\ip{u}{v}=\beta(u,v)-\beta(v,u)=\sum_{i=1}^m\bigl(u_{a,i}v_{b,i}-u_{b,i}v_{a,i}\bigr),
+\ip{u}{v}=\beta(u,v)-\beta(v,u)=\sum_{i=1}^m\bigl(u_{b,i}v_{a,i}-u_{a,i}v_{b,i}\bigr),
 \]
 so $q$ is a $\Z$-valued quadratic form, $\beta$ a $\Z$-bilinear form, and $\ip{\cdot}{\cdot}$ the
 (alternating, $\Z$-bilinear) symplectic form. Let $\omega=e^{2\pi i/d}$ and $\tau=e^{i\pi/d}$, so
@@ -277,13 +277,14 @@ $\ip{v}{v}/d=0$, so the formula is insensitive to repetitions, as claimed.
 \end{proof}
 
 \begin{corollary}[Closed-form contextuality criterion; cycle $=$ self-pairing]\label{cor:cycle}
-Let $d$ be even and let $A$ (over $\F_2$) be the incidence matrix, $b=(b(C_r))_r$ the carry vector.
-Call a $\Z_2$ left-kernel vector $\lambda$ ($\lambda^{\mathsf T}A\equiv0\bmod2$) a \emph{cycle}. Then
+Let $d$ be even, let $A$ be the integer incidence matrix and $b=(b(C_r))_r$ the carry vector. Call
+$\lambda$ a \emph{mod-$2$ cycle} if $\lambda^{\mathsf T}A\equiv0\pmod2$ and a \emph{$\Zd$-cycle} if
+$\lambda^{\mathsf T}A\equiv0\pmod d$; $Q$ is evaluated on the odd support of $\lambda$. For every mod-$2$ cycle
 \[
 \lambda\cdot b\ \equiv\ Q(\lambda):=\!\!\sum_{a<b\ \text{in the observable multiset of }\lambda}
 \!\!\frac{\ip{v_a}{v_b}}{d}\pmod2 ,
 \]
-and the family carries a $\Z_2$ all-versus-nothing obstruction iff some cycle has $Q(\lambda)$ odd.
+and the family is state-independent contextual over $\Zd$ iff some \emph{$\Zd$-cycle} has $Q(\lambda)$ odd.
 \end{corollary}
 \begin{proof}
 \CO{} Write $Q(\lambda)=\text{intra}+\text{inter}$ over pairs inside a single selected context and
@@ -291,20 +292,20 @@ pairs across two selected contexts. By definition $\text{intra}=\sum_{r:\lambda_
 C_r}\ip{v_i}{v_j}/d=\lambda\cdot b$ (Theorem~\ref{thm:carry}). For the inter term, bilinearity gives
 $\sum_{u\in C_a,v\in C_b}\ip{u}{v}=\ip{S_a}{S_b}$ with $S_r=\sum_{v\in C_r}v=d\,t_r$ (closedness),
 so $\ip{S_a}{S_b}=d^2\ip{t_a}{t_b}$ and $\text{inter}=\sum_{a<b}d\ip{t_a}{t_b}\equiv0\pmod2$ for even
-$d$. Hence $Q(\lambda)=\lambda\cdot b$. The obstruction is $b\notin\rowspace_{\F_2}(A)$, i.e.\ some
-left-kernel $\lambda$ pairs oddly with $b$.
+$d$. Hence $Q(\lambda)=\lambda\cdot b$. By Lemma~\ref{lem:snf} the family is contextual iff some $\Zd$-cycle has
+$\lambda^{\mathsf T}s\not\equiv0\pmod d$, and $\lambda^{\mathsf T}s\equiv\frac d2(\bar\lambda\cdot b)$ by
+Corollary~\ref{cor:bit}.
 \end{proof}
 
-\begin{proposition}[The exact $\Zd$ criterion; $Q$ is its mod-$2$ shadow]\label{prop:zd}
-Let $M$ be the $\Zd$ incidence matrix and $\gamma\in\Zd^{k}$ the context-scalar vector. By the
-Fredholm alternative over $\Zd$ (Lemma~\ref{lem:snf}), $\mathcal F$ is state-independent contextual
-iff some $\Zd$-cycle $\lambda$ ($\lambda^{\mathsf T}M\equiv0\bmod d$) has
-$\lambda\cdot\gamma\not\equiv0\pmod d$. The odd-$Q$ test of Corollary~\ref{cor:cycle} is the mod-$2$
-reduction: a $\Zd$-cycle reduces to a $\Z_2$-cycle (so odd-$Q$ is \emph{sound}), but a $\Z_2$-cycle
-need not lift, so odd-$Q$ can be \emph{incomplete} on engineered minimal supports.
-\CO{} for soundness; the empirical faithfulness on \emph{Weyl} families (that the $\Z_2$ shadow and
-the $\Zd$ obstruction agree except on engineered supports) is a verified phenomenon, not proved here
-\GAP.
+\begin{proposition}[The exact $\Zd$ criterion and its mod-$2$ relaxation]\label{prop:zd}
+Let $M$ be the $\Zd$ incidence matrix and $\gamma(C)=\sum_{i<j}\ip{c_i}{c_j}/d$. Up to the coboundary
+$-\sum q$ the context phases are $\frac d2\gamma$ (Corollary~\ref{cor:bit}), so $\mathcal F$ is
+state-independent contextual iff $Mx\equiv\frac d2\gamma\pmod d$ has no solution, i.e.\ iff some
+$\Zd$-cycle has $\frac d2(\lambda\cdot\gamma)\not\equiv0\pmod d$. Testing odd $Q$ on mod-$2$ cycles instead is
+\emph{complete}: a $\Zd$-cycle with odd $Q$ is also a mod-$2$ cycle with odd $Q$. For $d>2$ it is
+\emph{not sound}: a mod-$2$ cycle need not lift to a $\Zd$-cycle, and there are families of eight
+closed triples at $d=4$ and $d=8$ with an odd mod-$2$ cycle and an explicit $\Zd$ assignment
+(\texttt{mod2\_cycle\_counterexamples.py}). At $d=2$ the two tests coincide. \CO
 \end{proposition}
 
 \section{Detection equivalence}\label{sec:detect}
@@ -435,30 +436,28 @@ Paper~B, App.~A.
 For a mod-$2d$ kernel element $\tilde\lambda$ of a pure fiber pool with odd support $\supp$, the
 value bit $P$ (defined by $S=d\,P$) is
 \[
-P\equiv\frac12\Big[\sum_{\supp}K+\sum_{\supp}\Lambda(x)+\frac d2\sum_{\supp}Q(x)\Big]\pmod2,
+P\equiv\frac12\Big[\sum_{\supp}K+\sum_{\supp}\Lambda(x)+d\sum_{\supp}Q(x)\Big]\pmod2,
 \]
 where, per selected context, $K=\sum_{i<i'}\ip{u_i}{u_{i'}}/d$,
 $\Lambda(x)=\ip{\textstyle\sum_ix_i}{\sigma}-\sum_i\ip{x_i}{u_i}-2\sum_i\ip{x_i}{P_i}$,
 $Q(x)=\sum_{i<i'}\ip{x_i}{x_{i'}}$, $\sigma=\sum_iu_i$, $P_i$ the base prefix sums. The bracket is
-always even, and the $(d/2)$-terms survive mod $2$ only for $d\equiv2\pmod4$.
+always even, and the $Q(x)$ term survives mod $2$ only for $d\equiv2\pmod4$.
 \end{theorem}
 \begin{proof}
-\SK{} By Corollary~\ref{cor:bit} at level $2d$, $P=\bar{\tilde\lambda}\cdot b_{2d}=\sum_{C\in\supp}
-b_{2d}(C)\bmod2$, and by Theorem~\ref{thm:carry} $b_{2d}(C)=\sum_{i<i'}\ip{\tilde v_i}{\tilde
-v_{i'}}/(2d)$. Lemma~\ref{lem:pairfloor} rewrites each summand as
-$\lfloor((\ip{u_i}{u_{i'}}/d)+M_{ii'}+d\,s_{ii'})/2\rfloor$; Lemma~\ref{lem:floors} then converts the
-sum of per-pair floors into (i) $\lfloor(\sum_{i<i'}(\ldots))/2\rfloor$ and (ii) a parity-count carry
-$\lfloor\kappa/2\rfloor$. Grouping the base term into $K$, the cross term $\sum_{i<i'}M_{ii'}$ into
-$\Lambda$ (the identity $\sum_{i<i'}M_{ii'}=\ip{\sum x_i}{\sigma}-\sum\ip{x_i}{u_i}-2\sum\ip{x_i}{P_i}$
-is bilinearity plus the prefix expansion), and the quadratic term $\sum s_{ii'}$ into $Q(x)$ with the
-explicit $d/2$ weight, yields the displayed bracket. Bracket evenness is equivalent to $P\in\Z$,
-which holds because $S\in\{0,d\}$ at level $2d$ (Theorem~\ref{thm:spectrum}). The exact matching of
-the residual carry $\lfloor\kappa/2\rfloor$ against the stated coefficients is the content verified
-non-vacuously ($0/550$) in \texttt{Wformula.py}. \emph{Cited:} Paper~B, Thm.~W.
+\CO{} By Corollary~\ref{cor:bit} at level $2d$, $P\equiv\sum_{C\in\supp}b_{2d}(C)\pmod2$, and by
+Theorem~\ref{thm:carry} $b_{2d}(C)\equiv\sum_{i<i'}\ip{\tilde v_i}{\tilde v_{i'}}/(2d)$, a sum of
+integers. With $\tilde v=u+d\,x$, bilinearity gives
+\[
+\sum_{i<i'}\frac{\ip{\tilde v_i}{\tilde v_{i'}}}{2d}=\frac12\Big[\sum_{i<i'}\frac{\ip{u_i}{u_{i'}}}{d}
++\sum_{i<i'}M_{ii'}+d\sum_{i<i'}\ip{x_i}{x_{i'}}\Big],\qquad
+M_{ii'}=\ip{u_i}{x_{i'}}+\ip{x_i}{u_{i'}} .
+\]
+The three sums are $K$, $\Lambda(x)$ and $Q(x)$; the second by the prefix expansion
+$\sum_{i<i'}M_{ii'}=\ip{\sum x_i}{\sigma}-\sum\ip{x_i}{u_i}-2\sum\ip{x_i}{P_i}$. The left side is an
+integer, so each bracket is even, and summing over $\supp$ gives the formula. \emph{Cited:} Paper~B,
+Thm.~W, where the last coefficient is misprinted as $d/2$; \texttt{Wformula.py} computes the form
+above.
 \end{proof}
-\flag{Structure (reduction to $\sum b_{2d}$ and the three natural terms) is \CO; the exact integer
-coefficients and bracket-evenness rest on Lemma~\ref{lem:pairfloor} and are computationally
-certified, hence \SK{} overall. This is the one Part-I theorem not fully closed by hand here.}
 
 \section{Attainment and the classification}\label{sec:attain}
 
@@ -589,7 +588,7 @@ and the closure equation $r_C+\sum_{v\in C}x_v\equiv0\pmod2$ with $r_C=\tfrac1d\
 \begin{enumerate}[label=(\alph*),leftmargin=2.2em,itemsep=1pt]
 \item If the commutation block \eqref{eq:commblock} is solvable, then $b(C)\equiv\sum_{v\in
 C}\ip{v}{x_v}\pmod2$ is a coboundary $b=A h$ ($h_v=\ip{v}{x_v}\bmod2$); hence every certificate of
-the lifted family has value $0$.
+the level-$d$ family has value $0$. (The lifted family may still be contextual at level $2d$.)
 \item If the level-$d$ family attains ($\exists\lambda$ with value $d/2$), the $\bar\lambda$-weighted
 commutation equations have identically zero left-hand side and right-hand side
 $\sum_r\bar\lambda_rb(C_r)\equiv1$; the block is infeasible, so \emph{attaining families never lift}.
@@ -616,7 +615,7 @@ and $\sum_iv_i=d\,r_C$ makes $\ip{\sum v_i}{\sum x_j}=d\ip{r_C}{\sum x_j}\equiv0
 \eqref{eq:percontext} $=\sum_{v\in C}\ip{v}{x_v}=(Ah)_C$ with $h_v=\ip{v}{x_v}\bmod2$, while the right
 side is $\sum_{i<j\in C}k_{ij}=\sum_{i<j}\ip{v_i}{v_j}/d=b(C)$ (Theorem~\ref{thm:carry}). Thus
 $b=Ah$, a coboundary; any certificate $\bar\lambda$ ($\bar\lambda^{\mathsf T}A\equiv0$) pairs to
-$\bar\lambda\cdot b=\bar\lambda^{\mathsf T}Ah=0$, so all lifted values vanish.
+$\bar\lambda\cdot b=\bar\lambda^{\mathsf T}Ah=0$, so all values of the level-$d$ family vanish.
 
 \emph{(b).} Take an attaining $\lambda$; then $\bar\lambda\cdot b\equiv1$
 (Corollary~\ref{cor:bit}). Weight \eqref{eq:commblock} by $\bar\lambda_C$ and sum over all contexts
@@ -631,7 +630,7 @@ $x$ would give $0\equiv1$: the commutation block is infeasible and no lift exist
 The obstruction bit is precisely the $\F_2$-inconsistency of the global lift system, pinned by the
 \emph{certificate} $\bar\lambda$ and not by any observable's individual lift $x_v$ (each $x_v$ enters
 only through the coboundary $h_v=\ip{v}{x_v}$, which pairs to $0$ with every cycle). Whenever a global
-lift exists the obstruction trivializes; when it does not, the whole family is rigid. This is the
+lift exists the level-$d$ obstruction trivializes; when it does not, the whole family is rigid. This is the
 exact sense of ``top layer, carried by no section.'' \CO
 \end{remark}
 
@@ -664,7 +663,7 @@ $q((u+v)\bmod d)=(a+a'-de_a)(b+b'-de_b)$,
 \[
 c(u,v)=ab'+a'b-d\bigl(e_b(a+a')+e_a(b+b')\bigr)+d^2e_ae_b .
 \]
-Mod $2$, $ab'+a'b\equiv ab'-a'b=\ip{u}{v}$, so $c(u,v)\equiv\ip{u}{v}+d\rho\pmod2$ with
+Mod $2$, $ab'+a'b\equiv a'b-ab'=\ip{u}{v}$, so $c(u,v)\equiv\ip{u}{v}+d\rho\pmod2$ with
 $\rho=e_b(a+a')+e_a(b+b')+d\,e_ae_b$. For even $d$ the $d\rho$ term vanishes mod $2$; on a commuting
 pair $d\mid\ip{u}{v}$ with $d$ even forces $\ip{u}{v}$ even, so $c(u,v)$ is even.
 \end{proof}
@@ -797,7 +796,7 @@ Prop.~\ref{prop:zd} exact $\Zd$ vs.\ $\Z_2$ shadow
 Thm.~\ref{thm:detect} Detection equivalence (a)$\Leftrightarrow$(b)$\Leftrightarrow$(c)
  & \CO & incl.\ composite-$d$ SNF double-annihilator (Lem.~\ref{lem:snf}) \\
 Thm.~\ref{thm:valuebit} Value-bit formula
- & \SK & structure \CO; exact carry coefficients via Lem.~\ref{lem:pairfloor} + \texttt{Wformula.py} \\
+ & \CO & bilinearity; cross-checked by \texttt{Wformula.py} \\
 Thm.~\ref{thm:attain}(A) attainment, $d\equiv2\pmod4$
  & \CO & signed scaled Peres--Mermin, genuine $\Zd$-certificate \\
 Thm.~\ref{thm:attain}(B) attainment, general even $d$
@@ -818,10 +817,7 @@ Cor.~\ref{cor:noHalfTau}, Cor.~\ref{cor:oddphenom}, Rem.~\ref{rem:presentation}
 (Theorem~\ref{thm:attain}(B)) is the only \emph{existence} statement not proved here by an
 elementary parametric construction; it rests on \cite{ROZF}. The elementary construction (A) covers
 $d\equiv2\pmod4$ completely, and (C) gives explicit witnesses at $d=8,16$, but a uniform
-self-contained family for all $d\equiv0\pmod4$ is not established in this document. Secondarily,
-Theorem~\ref{thm:valuebit}'s exact carry-coefficient bookkeeping (Lemma~\ref{lem:pairfloor}) is
-computationally rather than hand-certified, and Proposition~\ref{prop:zd}'s claim that the $\Z_2$
-carry shadow is \emph{faithful} on Weyl families (not merely sound) is empirical. Everything else ---
+self-contained family for all $d\equiv0\pmod4$ is not established in this document. Everything else ---
 the Spectrum Theorem, the carry form, detection equivalence with the composite-$d$ argument, depth
 rigidity, and the sharp local valuation --- is complete and self-contained.
 

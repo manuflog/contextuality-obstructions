@@ -1,18 +1,17 @@
 % ============================================================
-% PAPER A -- FOUNDATIONS APPENDIX
-% "Foundations of the Canonical MASA-Stack Class"
-% A rigorous, self-contained proof appendix for the
-% geometric/cohomological layer of Paper A.
+% PAPER A -- FLAGSHIP (submission-ready standalone)
+% "The Canonical Class of the MASA Context Stack:
+%  A Cohomological Account of State-Independent Qudit Contextuality"
 %
-% Every result is labelled explicitly as one of:
-%   [COMPLETE]  a complete proof, checkable by a specialist
-%               in equivariant topology / stack cohomology
-%               without any repository script;
-%   [SKETCH]    a proof reduced to a named, precisely cited
-%               standard theorem whose hypotheses are verified;
-%   [GAP]       an honestly stated open sub-lemma.
-% A "Status of each step" table closes the document.
+% Honesty-first. The even/odd VALUE classification of
+% state-independent qudit contextuality is DUE TO
+% Abramsky, Cercelescu & Constantin (FSCD 2024) and is
+% credited as such throughout; this paper's contribution is
+% the GEOMETRIC / COHOMOLOGICAL account of that classification.
 %
+% The mathematical body (reading guide, Items A-E, the even-n
+% resolution, and the status table) is the rigorous proof body,
+% preserved verbatim with all [COMPLETE]/[SKETCH]/[GAP] labels.
 % Self-contained: manual thebibliography, no BibTeX.
 % ============================================================
 \documentclass[11pt]{article}
@@ -54,6 +53,7 @@
 \newcommand{\sm}{\mathrm{sm}}
 \newcommand{\ltimesop}{\ltimes}
 \DeclareMathOperator{\Aut}{Aut}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
 
 % status tags
 \newcommand{\STAT}[1]{\noindent\textbf{Status: #1}}
@@ -61,38 +61,173 @@
 \newcommand{\SKETCH}{\textsc{Proof sketch (named standard result)}}
 \newcommand{\GAP}{\textsc{Gap (open sub-lemma)}}
 
-\title{Foundations of the Canonical MASA--Stack Class\\
-\large A rigorous proof appendix for the geometric/cohomological layer of Paper~A}
+\title{The Canonical Class of the MASA Context Stack:\\
+\large A Cohomological Account of State-Independent Qudit Contextuality}
 \author{Manuel Flores Gordillo\thanks{ORCID \texttt{0009-0006-8246-0343};
-\texttt{manuel.flores@columbia.edu}. This appendix is self-contained and is written so
-that the steps marked \textsc{Complete} can be verified without consulting any repository
-script. Companion: \emph{The Canonical Class of the MASA Context Stack and the
-Peres--Mermin Obstruction} (Paper~A).}}
-\date{July 2026}
+\texttt{manuel.flores@columbia.edu}. Verification scripts, data, and companion papers:
+\url{https://github.com/manuflog/contextuality-obstructions}.}}
+\date{December 2026}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
-This appendix supplies rigorous foundations for the geometric and cohomological
-constructions of Paper~A. We (A) fix the objects --- the space $X$ of maximal abelian
-subalgebras (MASAs) of $M_n(\C)$ as the homogeneous space $\PU(n)/\PN(T)$, the action
-groupoid $\PU(n)\ltimes X$ presenting the stack $[X/\PU(n)]$, and a single, explicitly
-named cohomology theory that is never silently switched; (B) construct the canonical class
-from $1\to\U(1)\to\U(n)\to\PU(n)\to1$ and prove its vacuity on $\U(n)\ltimes X$ and its
-nontriviality on $\PU(n)\ltimes X$; (C) prove the order is exactly $n$, giving both
-$n[\alpha]=0$ (determinant-twist splitting) and $k[\alpha]\neq0$ for $1\le k<n$, with the
-role of the $S_n$-equivariant homomorphism lemma made explicit and the ``exotic splitting''
-objections addressed; (D) state and prove the Morita-equivalence step, naming the theorem
-and verifying its hypotheses; and (E) compute $H^2(\PN(T);\U(1))\cong \Z/n\oplus\Z_2$
-($n\ge4$) via a Lyndon--Hochschild--Serre spectral sequence with all differentials,
-extension problems, coefficient conventions, topology assumptions, and low-$n$ exceptions
-recorded. \textbf{Intellectual honesty is the point:} every result is tagged
-\textsc{Complete}, \textsc{Sketch} (reduced to a cited theorem whose hypotheses we verify),
-or \textsc{Gap} (an explicit open sub-lemma), and a status table closes the document.
+Quantum measurements need not reveal preexisting values: the outcome assigned to an observable
+can depend on which compatible observables are measured with it. This contextuality underlies the
+Peres--Mermin proof of the Kochen--Specker theorem and, in quantum computation with magic states,
+tracks the even/odd parity of the local dimension that separates the classically simulable from the
+genuinely quantum. The even/odd \emph{value classification} of state-independent qudit
+contextuality --- the parity dichotomy and the fixed obstruction value $d/2$ --- is due to
+Abramsky, Cercelescu, and Constantin (FSCD~2024)~\cite{ACC}; this paper supplies its geometric and
+cohomological \emph{account}, not a rediscovery of it. Organizing all measurement contexts of
+$M_n(\C)$ into the stack $[X/\PU(n)]$ of maximal abelian subalgebras (MASAs), we show that the
+lifting class of $\U(1)\to\U(n)\to\PU(n)$ is vacuous on the action groupoid $\U(n)\ltimes X$
+(Theorem~\ref{thm:vacuity}) but, on $\PU(n)\ltimes X$, is a canonical degree-$2$ class of order
+exactly $n$ (Proposition~\ref{prop:morita}, Corollary~\ref{thm:order}). Its real shadow, through
+the signed-permutation group $B_n=\Nt\cap O(n)$, is a $\Z_2$-extension that splits if and only if
+$n$ is odd (Theorem~\ref{thm:dichotomy}), with ``$-I$ is a rotation square iff $n$ is even'' as the
+mechanism; at $n=4$ it restricts to the real two-qubit Pauli class, whose pairing with the
+Peres--Mermin word is $-1$ (Theorem~\ref{thm:detection}) --- exactly the obstruction to a
+noncontextual value assignment (Theorem~\ref{thm:bridge}). We compute
+$H^2(\PN(T);\U(1))\cong\Z/n\oplus\Z_2$ for $n\ge4$ (Theorem~\ref{thm:h2}) and identify the
+canonical class as a generator of the $\Z/n$ summand (Theorem~\ref{thm:evenN}). Intellectual
+honesty is the point: every step is tagged \textsc{Complete}, \textsc{Sketch} (reduced to a named
+theorem whose hypotheses are verified), or \textsc{Gap}, and a status table closes the paper. The
+finite Weyl value spectrum is developed in a companion paper.
 \end{abstract}
 
+\noindent\textbf{Changes from version 1.} The main theorems are unchanged. Five statements of version~1
+were wrong and are corrected. (1)~The Peres--Mermin sign \emph{is} visible at the $\U(1)$ level: with each
+observable used once as $O$ and once as $O^{-1}$ the value is $-1$ for every choice of phases. Version~1
+denied this, and Theorem~\ref{thm:detection} now uses it. (2)~A nonsplit real shadow (even $n$) is necessary
+for a Peres--Mermin sign carried by signed permutation matrices, but not sufficient for contextuality;
+$n=2$ is a counterexample to ``contextual iff $n$ even''.
+(3)~$\PN(T)$ has no discontinuous homomorphisms to $\U(1)$. (4)~The topological group in
+\S\ref{sec:related} is $H^3(B\PU(n);\Z)$, not $H^2$. (5)~Property (C1) holds as a bijection for Lie groups,
+not for every groupoid, and several citations pointed to the wrong theorems. In addition, the caveat on the generation statement
+for even $n$ is removed, because Proposition~\ref{prop:diffs} already proves the step it named, and
+Theorem~\ref{thm:bridge} now has both directions of its proof.
+
+
 \tableofcontents
+
+% ======================================================================
+\section{Introduction}\label{sec:intro}
+% ======================================================================
+Quantum mechanics does not permit the outcomes of measurements to be regarded, in general, as
+revealing values the system possessed beforehand. \emph{Contextuality} is the precise obstruction:
+one cannot assign to every observable a definite value, consistently across all measurement
+contexts, compatibly with the algebraic relations holding within each context. The
+Kochen--Specker theorem~\cite{KS} makes this a theorem of finite linear algebra, and the
+\emph{Peres--Mermin square}~\cite{Mermin,Peres} is its sharpest state-independent witness: nine
+two-qubit Pauli observables in a $3\times3$ grid whose six lines admit no consistent $\pm1$
+assignment, because the product of the line constraints is $-1$.
+
+Beyond foundations, the same even/odd parity governs the power of quantum computation with magic
+states. For odd prime local dimension the stabilizer subtheory admits a nonnegative discrete Wigner
+function and is efficiently classically simulable (Gross's discrete Hudson theorem~\cite{Gross};
+Raussendorf--Okay--Zurel--Feldmann~\cite{ROZF}); for qubits (even dimension) it is contextual and
+Wigner-negative, and contextuality is the resource magic-state injection exploits~\cite{RBDOB}. The
+\emph{value classification} of this state-independent phenomenon --- that a state-independent
+contextual word can exist only in even dimension, and then carries the fixed obstruction value
+$d/2$ (equivalently $2k\equiv0\bmod d$) --- was established combinatorially by Abramsky,
+Cercelescu, and Constantin~\cite{ACC} (FSCD~2024), via commutation groups and confluent rewriting.
+\textbf{We do not reprove or claim that classification.}
+
+This paper answers a different, geometric question: \emph{what is the origin of the obstruction as
+a cohomology class, and how large is it?} We organize \emph{all} measurement contexts of $M_n(\C)$
+into one geometric object --- the transformation groupoid of the conjugation action of $\PU(n)$ on
+the space $X$ of maximal abelian subalgebras (MASAs) --- and identify the canonical degree-$2$
+class that obstructs a global valuation.
+
+\paragraph{Contributions.}
+\begin{enumerate}
+\item \textbf{Vacuity vs.\ nontriviality.} The naive lifting class of the central extension
+$\U(1)\to\U(n)\to\PU(n)$, pulled back along arrow labels, is a coboundary on $\U(n)\ltimes X$
+(Theorem~\ref{thm:vacuity}); the construction must live on $\bar G=\PU(n)\ltimes X$, where it
+defines a canonical class $[\omega]$ (Definition~\ref{def:canon}).
+\item \textbf{Order exactly $n$.} A Morita reduction to the isotropy group $\PN(T)$
+(Proposition~\ref{prop:morita}) turns $[\omega]$ into the class of $\U(1)\to\Nt\to\PN(T)$, and an
+unconditional pair of bounds --- a determinant-twist splitting and a finite-group nonexistence
+argument --- pins its order at exactly $n$ (Corollary~\ref{thm:order}).
+\item \textbf{Full second cohomology.} $H^2(\PN(T);\U(1))\cong\Z/n\oplus\Z_2$ for $n\ge4$
+(Theorem~\ref{thm:h2}), computed by a Lyndon--Hochschild--Serre spectral sequence, with $[\omega]$
+generating the $\Z/n$ summand (Theorem~\ref{thm:evenN}).
+\item \textbf{Real even/odd shadow.} Restricting to the signed-permutation group $B_n=\Nt\cap O(n)$
+gives a finite $\Z_2$-extension that splits iff $n$ is odd (Theorem~\ref{thm:dichotomy}); the
+mechanism is that $-I$ is a square of a rotation exactly in even dimensions --- a necessary
+condition for a Peres--Mermin sign, and the geometric counterpart of the parity condition in~\cite{ACC}.
+\item \textbf{Peres--Mermin at $n=4$.} The real two-qubit Pauli group is a slice of $B_4$
+(Theorem~\ref{thm:pauli-slice}); the Peres--Mermin word pairs with the shadow class to $-1$
+(Theorem~\ref{thm:detection}), and this pairing is exactly the obstruction to a noncontextual value
+assignment (Theorem~\ref{thm:bridge}), reproducing the Okay--Roberts--Bartlett--Raussendorf
+criterion~\cite{ORBR} in the present normalization.
+\end{enumerate}
+
+The contribution is the geometric/cohomological \emph{account}: the identification of the
+state-independent obstruction with a canonical order-$n$ class of the MASA context stack, its real
+shadow, and the $n=4$ Pauli pairing. The even/odd \emph{value classification} it explains is due
+to~\cite{ACC}; the finite Weyl value spectrum is developed in a companion paper.
+
+\paragraph{Honesty protocol and scope.} Every result below is tagged \textsc{Complete},
+\textsc{Sketch} (reduced to a named standard theorem whose hypotheses we verify), or \textsc{Gap},
+and a status table (\S\ref{sec:status}) closes the paper. In one sentence of scope: the
+Morita-invariance and spectral-sequence bookkeeping is reduced to named standard theorems and awaits
+specialist confirmation, exactly as recorded item-by-item in \S\ref{sec:status}.
+
+% ======================================================================
+\section{Relation to prior work}\label{sec:related}
+% ======================================================================
+
+\paragraph{The value classification (Abramsky--Cercelescu--Constantin).} The even/odd dichotomy of
+state-independent qudit contextuality, and the exact obstruction value, are due to Abramsky,
+Cercelescu, and Constantin~\cite{ACC}. Working over $\Z_d$ with the skew-symmetric commutator
+matrix of a commutation group, they prove (their Theorem~16) that a contextual word can exist only
+when $d$ is even, and then its global phase is forced to $k$ with $2k\equiv0\pmod d$ --- i.e.\ the
+value $d/2$ --- and (their Theorem~21) a complete Darboux normal-form classification of which
+families are contextual. \emph{This is the value classification, and it is theirs.} The present
+paper does not reprove it and claims no priority over it; our object is the \emph{geometric} origin
+of the same obstruction. For odd $n$ our real shadow splits (Theorem~\ref{thm:dichotomy}), so every
+even-multiplicity word of signed permutation matrices has value $+1$. For even $n$ it does not split,
+but this alone does not give contextuality: at $n=2$ the shadow is nonsplit while a single qubit has no
+state-independent contextuality, in agreement with their Theorem~21. At $n=4$ the Peres--Mermin word
+detects it. The extended arXiv version of their
+paper additionally gives a Darboux-normal-form algorithm and a closed-form parity criterion for
+state-independent contextuality of general commutation groups; this is an existence classification,
+complementary to (and distinct from) the obstruction-value spectrum and state-sector facet geometry
+developed here and in the companion paper.
+
+Stack- and topos-theoretic organizations of measurement contexts have a broader literature, from the
+unified contravariant/covariant frameworks \cite{UnifiedKS} to spectral stacks over commutative
+contexts \cite{SpectralStacks}; the present construction differs in working with the MASAs of a fixed
+$\U(n)$ and extracting an explicit $\U(1)\to\U(n)\to\PU(n)$ lifting class.
+
+\paragraph{The cohomological criterion (Okay--Roberts--Bartlett--Raussendorf).} That a noncontextual
+value assignment for a Pauli/Mermin configuration exists if and only if a cohomology class $[\beta]$
+vanishes --- the ``proof exists iff $[\beta]\neq0$'' criterion --- is due to Okay, Roberts, Bartlett,
+and Raussendorf~\cite{ORBR}. Our Bridge theorem (Theorem~\ref{thm:bridge}) is their statement in the
+present normalization; what we add is the identification of their $[\beta]$ with the real
+$\Z_2$-shadow of the canonical MASA-stack class, so that the two-qubit obstruction becomes the
+$n=4$ face of a dimension-generic, order-$n$ geometric invariant.
+
+\paragraph{The magic-state / odd-$d$ side (Gross; Raussendorf et al.).} The nonnegativity of the
+discrete Wigner function for odd-prime-dimensional stabilizer states (Gross's discrete Hudson
+theorem~\cite{Gross}) and the role of contextuality as the resource in magic-state quantum
+computation~\cite{ROZF,RBDOB} supply the physical content of the odd/even divide. Our
+Theorem~\ref{thm:dichotomy} gives its geometric shadow: for odd $n$ the signed-permutation extension
+splits (a global sign valuation exists); for even $n$ it does not.
+
+\paragraph{What is new here, precisely.} The order-$n$ arithmetic core resonates with the standard
+fact $H^2_{\sm}(\PU(n);\U(1))\cong H^3(B\PU(n);\Z)\cong\Z/n$ and the projective-representation lifting
+obstruction; we do not claim the order-$n$ number as new in isolation. What this paper contributes
+is (i) the \emph{stack} packaging --- the MASA space $X$ and the Morita invariance that make
+$[X/\PU(n)]$ the natural home of the class (Item~D); (ii) the \emph{identification} of the
+state-independent / Peres--Mermin obstruction with this canonical class and the computation of its
+full second cohomology (Items~B, C, E); and (iii) the \emph{real orthogonal shadow}
+$B_n=\Nt\cap O(n)$ with the ``$-I$ is a rotation square iff $n$ even'' mechanism and the $n=4$ Pauli
+pairing (\S\ref{sec:realshadow}). Items (i) and (iii) are, to our knowledge, the least standard;
+item (ii) reframes known obstruction theory geometrically. The precise status of every step,
+including which reductions await specialist confirmation, is recorded in \S\ref{sec:status}.
 
 \section*{Reading guide and honesty protocol}
 \addcontentsline{toc}{section}{Reading guide and honesty protocol}
@@ -109,7 +244,7 @@ Two analytic inputs are used repeatedly and cited once and for all: the
 Segal--Mitchison/Moore theory of the cohomology of topological groups
 (\cite{Segal,MooreIII,MooreIV,Wigner}) and the Behrend--Xu / Tu--Xu--Laurent-Gengoux theory
 of $S^1$-central extensions of Lie groupoids and its Morita invariance
-(\cite{BehrendXu,TXL,Crainic}). Where a step depends on one of these it is marked
+(\cite{BehrendXu,TXL}). Where a step depends on one of these it is marked
 \textsc{Sketch} and the precise statement invoked is quoted.
 
 % ======================================================================
@@ -212,18 +347,19 @@ and a Segal--Mitchison soft resolution of $\underline{\U(1)}$; see
 \cite[\S2--3]{BehrendXu} and \cite[\S2]{TXL}. Coefficients are written multiplicatively.
 We record three properties, all standard in the cited references:
 \begin{enumerate}
-\item[(C1)] \textbf{(Extensions.)} $H^2(\mathcal G;\underline{\U(1)})$ is in natural
-bijection with the group of isomorphism classes of \emph{$S^1$-central extensions}
-(equivalently, $\U(1)$-gerbes with connective structure discarded) of $\mathcal G$; Baer
-sum corresponds to addition \cite[Thm.~3.9]{BehrendXu}.
+\item[(C1)] \textbf{(Extensions.)} An \emph{$S^1$-central extension} of $\mathcal G$ has a class in
+$H^2(\mathcal G;\underline{\U(1)})$, additive under Baer sum; Morita equivalent extensions have the
+same class, and the classes that occur are those vanishing in
+$H^2(\mathcal G_0;\underline{\U(1)})$ \cite[\S4]{BehrendXu}. For a Lie group ($\mathcal G_0$ a point)
+this is a bijection with isomorphism classes of central extensions.
 \item[(C2)] \textbf{(Group case.)} If $\mathcal G=G$ is a Lie group viewed as a one-object
 groupoid, then $H^{\bullet}(G;\underline{\U(1)})$ equals the Segal--Mitchison smooth group
 cohomology $H^{\bullet}_{\sm}(G;\U(1))$ \cite{Segal,MooreIII}. If moreover $G$ is finite
 (discrete), it equals ordinary group cohomology $H^{\bullet}(G;\U(1))$ with $\U(1)$ a
 trivial module.
 \item[(C3)] \textbf{(Morita invariance.)} A Morita equivalence of Lie groupoids induces an
-isomorphism on $H^{\bullet}(-;\underline{\U(1)})$ \cite[Thm.~3.9, Prop.~3.10]{BehrendXu},
-\cite[\S2]{TXL}, \cite[Thm.~4]{Crainic}.
+isomorphism on $H^{\bullet}(-;\underline{\U(1)})$ \cite[\S\S3--4]{BehrendXu},
+\cite[\S2]{TXL}.
 \end{enumerate}
 Whenever ``$H^2(-;\U(1))$'' appears below it means \emph{this} theory (equivalently, on
 Lie groups, $H^2_{\sm}$; on finite groups, ordinary $H^2$). We never switch silently.
@@ -238,7 +374,7 @@ Borel/Moore measurable cohomology $H^{\bullet}_{\mathrm{meas}}(G;\U(1))$ agrees 
 $H^{\bullet}_{\sm}$ for the (compact, or Lie) groups here \cite{MooreIII,WagnerAustin} but
 has no built-in stack meaning; Segal--Borel equivariant cohomology $H^{\bullet}_{G}(X;\Z)$
 computes the \emph{topological} invariants of $[X/G]$ but sits in degree shifted by one
-relative to $\U(1)$-central extensions. Definition~\ref{def:coh} is the unique choice for
+relative to $\U(1)$-central extensions. Definition~\ref{def:coh} is a convenient choice for
 which (a) the ``class of a central extension'' is directly $H^2$, and (b) Morita invariance
 (Item~D) is a cited theorem. All numerical outputs below are theory-independent because
 they are computed after Morita reduction to the compact Lie group $\PN(T)$, where
@@ -400,7 +536,7 @@ $[\omega]\leftrightarrow[\alpha]$.
 \end{proof}
 \STAT{\COMPLETE{} for the bibundle construction and the transport-of-class identification;
 \SKETCH{} for the single invocation of (C3) (the Morita invariance theorem
-\cite{BehrendXu,TXL,Crainic}), whose hypotheses (both actions principal, actions commute)
+\cite{BehrendXu,TXL}), whose hypotheses (both actions principal, actions commute)
 are verified above.} No step here uses ``by Morita invariance'' without exhibiting the
 principal bibundle and checking its axioms.
 
@@ -410,7 +546,7 @@ is because a Morita equivalence $\bar G\simeq H$ identifies the category of $\ba
 G$-representations/cocycles with that of $H$, and the isotropy inclusion $H\hookrightarrow
 \bar G$ (as the automorphisms of the base object) composed with $F$ is $\iota$. For the
 $H^2$-level statement (C1) this is the assertion that the $S^1$-central extension classified
-by $[\omega]$ restricts on isotropy to \eqref{eq:ext1}; see \cite[Prop.~3.10]{BehrendXu}.
+by $[\omega]$ restricts on isotropy to \eqref{eq:ext1}; see \cite[\S4]{BehrendXu}.
 \end{remark}
 
 % ======================================================================
@@ -568,9 +704,9 @@ is by definition a group homomorphism $s$ with $\pi\circ s=\id$; ``nonlinear'' s
 irrelevant, since vanishing of the class \emph{means} existence of such a homomorphism. The
 proof of Theorem~\ref{thm:lower} shows no \emph{homomorphism} $\rho$ with the required value
 exists.
-\item[(b)] \textbf{Discontinuous homomorphisms.} Over the ambient Lie group $\PN(T)$ there
-exist, by a Hamel-basis/choice construction, discontinuous homomorphisms $\PN(T)\to\U(1)$.
-But any hypothetical splitting of $k[\alpha]$ over $\PN(T)$ restricts to a splitting over the
+\item[(b)] \textbf{Discontinuous homomorphisms.} One may ask whether allowing
+discontinuous homomorphisms changes the answer (on $\Nt$ they exist, for example $\phi\circ\det$ with
+$\phi$ a discontinuous endomorphism of $\U(1)$). It does not: any hypothetical splitting of $k[\alpha]$ over $\PN(T)$ restricts to a splitting over the
 \emph{finite} subgroup $\Wn$, where every homomorphism is automatically continuous and is a
 classical character. Theorem~\ref{thm:lower} rules those out. Formally: restriction
 $H^2(\PN(T);\U(1))\to H^2(\Wn;\U(1))$ is a homomorphism, and $k[\alpha]\mapsto k[\alpha]
@@ -811,14 +947,15 @@ $|F^2|\in\{1,2\}$, so $\langle[\alpha]\rangle\cap F^2=0$ and $\rho([\alpha])$ ha
 that the order-$2$ element $(n/2)[\alpha]$ is inflated from the Schur class of $S_n$.
 \end{itemize}
 \end{proposition}
-\STAT{$n$ odd: \COMPLETE. $n$ even: \GAP{} (stated precisely below).}
+\STAT{$n$ odd: \COMPLETE. $n$ even: stated here as a \GAP{} for the local argument; it is
+\emph{closed} by Theorem~\ref{thm:evenN} in Section~\ref{sec:evenN}, by a different route.
+See Remark~\ref{rem:gap} and the status table (\S\ref{sec:status}).}
 
 \begin{remark}[Exact statement of the residual gap, and partial evidence]\label{rem:gap}
 The residual open sub-lemma is:
 \begin{quote}\itshape
 For $n$ even, $(n/2)[\alpha]\notin\im\big(\inf\colon H^2(S_n;\U(1))\to
-H^2(\PN(T);\U(1))\big)$; equivalently, $\res_{S_n}\big((n/2)[\alpha]\big)=0$ does \emph{not}
-coincide with $(n/2)[\alpha]$ being the inflated Schur class.
+H^2(\PN(T);\U(1))\big)$.
 \end{quote}
 Two remarks bound the stakes. (1) The isomorphism type $H^2\cong\Z/n\oplus\Z_2$ is
 \emph{already proved unconditionally} (Theorem~\ref{thm:h2}); the gap concerns only whether
@@ -836,7 +973,15 @@ $E^{1,1}$-transgression cocycle $\gamma(\sigma)=e_{\sigma^{-1}(n)}-e_n\in A_{n-1
 section of Convention~\ref{conv:torus} strongly indicates $\gamma$ is a \emph{generator} of
 $H^1(S_n;A_{n-1})=\Z/n$ (it is the connecting image of $1\in\Z$ under
 $\Sigma\colon\Z^n\to\Z$), which would force $\rho([\alpha])$ to generate and close the gap;
-we do not certify the cocycle-identity bookkeeping here and so leave it flagged.
+we do not certify the cocycle-identity bookkeeping \emph{by this route}, and so leave this
+particular argument flagged.
+
+\medskip\noindent\textbf{Status of this gap.} The gap described in this remark is
+\emph{resolved} in Section~\ref{sec:evenN}: Theorem~\ref{thm:evenN} establishes that $c$
+generates the $\Z/n$ summand for every $n$, including even $n$, by an independent argument that
+does not require the transgression bookkeeping left uncertified above. The present remark records
+why the local spectral-sequence route was not completed, not an open problem of the paper. The
+status table (\S\ref{sec:status}) records the resolved status.
 \end{remark}
 
 \subsection{Coefficient conventions, topology assumptions, low-$n$ exceptions}
@@ -855,12 +1000,170 @@ $H^{\bullet}_{\sm}(\Tp;\Z)\cong H^{\bullet}(B\Tp;\Z)$ requires compact Lie $\Tp$
 \item \textbf{Low-$n$ exceptions.} $n=2$: $S_2=\Z_2$, $A_1=\Z$ with the sign action,
 $H^1(\Z_2;\Z_{\mathrm{sgn}})=\Z/2$ and $H^2(\Z_2;\U(1))=0$, so $H^2(\PN(T);\U(1))=\Z/2$
 (no Schur factor). $n=3$: $M(S_3)=0$, so $H^2(\PN(T);\U(1))=\Z/3$. The $\Z_2$ summand
-appears only for $n\ge4$, exactly the range in which the Schur multiplier is nontrivial and
-(Paper~A) the Peres--Mermin shadow is available.
+appears only for $n\ge4$, exactly the range in which the Schur multiplier is nontrivial.
 \end{itemize}
 \STAT{\COMPLETE{} (bookkeeping of conventions and the low-$n$ computations).}
+\section{Resolution of the even-$n$ generation gap}\label{sec:evenN}
+Earlier drafts flagged, as open at even $n$, whether the canonical class $c$ \emph{generates} the
+$\mathbb{Z}/n$ summand of $H^{2}(\mathrm{PN}(T);\mathrm{U}(1))\cong\mathbb{Z}/n\oplus\mathbb{Z}_{2}$.
+We close it. The two constituent facts are machine-checked in \texttt{verification/paperA\_evenN.py}.
+
+\begin{lemma}[The order alone is not enough at $n\equiv2\ (4)$]
+In $\mathbb{Z}/n\oplus\mathbb{Z}_{2}$ an element of order $n$ need not have a generating first
+coordinate: for $n\equiv2\pmod4$ the element $(2,1)\in\mathbb{Z}/6\oplus\mathbb{Z}_{2}$ has order $6$
+while $\langle2\rangle\subsetneq\mathbb{Z}/6$. Thus ``order $n$'' does not by itself place $c$ in the
+standard $\mathbb{Z}/n$ summand.
+\end{lemma}
+
+\begin{proposition}[Zero Schur component]\label{prop:zeroschur}
+The $\mathbb{Z}_{2}$ (Schur) summand of $H^{2}(\mathrm{PN}(T);\mathrm{U}(1))$ is $H^{2}(S_{n};\mathrm{U}(1))$
+embedded by inflation along the split projection $\mathrm{PN}(T)=(T/\mathrm{U}(1))\rtimes S_{n}\to S_{n}$,
+and its complementary projection is restriction to the $S_{n}$ subgroup. The symmetric group lifts to
+honest permutation matrices $P_{\sigma}\in N(T)$ with $P_{\sigma}P_{\tau}=P_{\sigma\tau}$ \emph{exactly}
+(no scalar phase), so the central extension $\mathrm{U}(1)\to N(T)\to\mathrm{PN}(T)$ splits over $S_{n}$
+and $\operatorname{res}_{S_{n}}(c)=0$. Hence the $\mathbb{Z}_{2}$ component of $c$ vanishes, for every
+$n$.
+\end{proposition}
+
+\begin{theorem}[Generation, all $n$]\label{thm:evenN}
+$c$ generates the $\mathbb{Z}/n$ summand of $H^{2}(\mathrm{PN}(T);\mathrm{U}(1))$ for every $n$, in
+particular $n=4$ (Peres--Mermin).
+\end{theorem}
+\begin{proof}
+By Proposition~\ref{prop:zeroschur} the Schur component of $c$ vanishes, so under the splitting
+$c=(a,0)$. By the order theorem $c$ has order exactly $n$, whence $a$ has order $n$, i.e.\ $a$
+generates $\mathbb{Z}/n$; therefore $\langle c\rangle=\mathbb{Z}/n\oplus0$ is the standard summand.
+\end{proof}
+
+\paragraph{The projection used.} By Proposition~\ref{prop:diffs}(i),
+$\operatorname{res}_{S_n}\circ\inf=\mathrm{id}$ by functoriality, in any cohomology theory. Hence
+$\ker(\operatorname{res}_{S_n})$ meets the inflated summand $F^2$ trivially and maps isomorphically onto
+$\Z/n$. The class $c$ lies in $\ker(\operatorname{res}_{S_n})$ and has order $n$, so it generates this
+kernel.
 
 % ======================================================================
+\section{The real shadow and the Peres--Mermin pairing at $n=4$}\label{sec:realshadow}
+% ======================================================================
+Everything so far is $\U(1)$-coefficient and dimension-generic. The physical even/odd divide and
+the Peres--Mermin sign emerge on passing to a \emph{real, finite} shadow of the extension
+\eqref{eq:ext1}. This section specialises the canonical class; the arithmetic is elementary and
+machine-checked, and each statement is tagged accordingly.
+
+\subsection{The signed-permutation shadow and the even/odd dichotomy}
+
+Inside $\Nt$ sits the hyperoctahedral group of signed permutation matrices
+$B_n=\{\pm1\}^n\rtimes S_n=\Nt\cap O(n)$, with $B_n\cap\{\lambda I:\lambda\in\U(1)\}=\{\pm I\}$.
+Restricting \eqref{eq:ext1} to $Q_n:=B_n/\{\pm I\}$ yields the finite real shadow
+\begin{equation}\label{eq:realshadow}
+1\longrightarrow \Z_2\longrightarrow B_n\longrightarrow Q_n\longrightarrow 1 ,
+\end{equation}
+the coefficient reduction $\U(1)\rightsquigarrow\Z_2$ that carries the qubit invariants.
+
+\begin{theorem}[Even/odd dichotomy]\label{thm:dichotomy}
+The extension \eqref{eq:realshadow} splits if and only if $n$ is odd.
+\end{theorem}
+\begin{proof}
+\emph{($n$ odd: splits.)} The product-of-nonzero-entries map $\chi_s\colon B_n\to\{\pm1\}$ is a
+homomorphism (the nonzero entries of a product of monomial matrices multiply bijectively), and
+$\chi_s(-I)=(-1)^n=-1$, so $\ker\chi_s$ is a complement to $\{\pm I\}$.
+\emph{($n$ even: nonsplit.)} With $J=\left(\begin{smallmatrix}0&-1\\1&0\end{smallmatrix}\right)$ and
+$g=J^{\oplus n/2}\in B_n$ one has $g^2=-I$, so $-I$ is a square in $B_n$. Any complement has index
+$2$ and is the kernel of a homomorphism $\chi\colon B_n\to\Z_2$ with $\chi(-I)=-1$; but
+homomorphisms to $\Z_2$ kill squares. Contradiction.
+\end{proof}
+\STAT{\COMPLETE.} The mechanism is geometric: $-I$ is a rotation square exactly in even dimensions.
+(The splitting/nonsplitting was verified computationally for $n=2,\dots,12$.)
+
+\subsection{The real two-qubit Pauli slice}
+
+Take $n=4$, $H=\C^2\otimes\C^2$. Since $Y=iXZ$, every two-qubit Pauli operator is, up to phase, a
+real signed permutation matrix. Let $R=\{\pm A\otimes B:A,B\in\{I,X,Z,XZ\}\}\subset B_4$, so
+$|R|=32$, with quotient $\bar P:=R/\{\pm I\}\cong\Z_2^4$ the projective two-qubit Pauli group.
+
+\begin{theorem}[Real Pauli slice]\label{thm:pauli-slice}
+The preimage of $\bar P\subset Q_4$ under $B_4\to Q_4$ is exactly $R$. Hence the shadow class
+restricts to the class $[\beta_R]$ of $1\to\Z_2\to R\to\Z_2^4\to1$, whose commutator pairing is the
+standard symplectic form
+\[
+[\tilde u,\tilde v]=(-1)^{\ip{u}{v}}I,\qquad \ip{u}{v}=\sum_{\text{qubits}}(a_id_i'+b_ic_i').
+\]
+\end{theorem}
+\STAT{\COMPLETE{} (finite check: preimage $=R$ over all $384$ elements of $B_4$; commutator
+$=(-1)^{\ip{u}{v}}$ over all $256$ pairs).}
+
+\begin{lemma}[Gauge-invariance criterion]\label{lem:gauge}
+Let $1\to A\to E\to Q\to1$ be central and $w=g_k\cdots g_1$ a word with $\bar w=1$ in $Q$. The
+element of $A$ obtained by lifting each letter arbitrarily and multiplying in $E$ is independent of
+the lifts iff, for every letter $g$, its total exponent in $w$ annihilates $A$; for $A=\Z_2$, iff
+every letter occurs an even number of times.
+\end{lemma}
+\begin{proof}
+Relifting $g$ by $a\in A$ multiplies the evaluation by $a^{e(g)}$, where $e(g)$ is the total
+exponent of $g$ in $w$; centrality makes the contributions independent.
+\end{proof}
+\STAT{\COMPLETE.} At the $\U(1)$ level \eqref{eq:ext1} attaches an invariant to words
+in which every letter has exponent sum zero. The Peres--Mermin configuration supplies one: use each
+observable once as $O$ (in its row) and once as $O^{-1}$ (in its column). Its value is independent of
+all phase choices, and for Hermitian lifts $O^{-1}=O$, so it equals the Peres--Mermin sign $-1$. In the
+$\Z_2$ shadow the unsigned $18$-letter word already qualifies, because even multiplicity suffices there.
+
+\subsection{Detection and the bridge to valuations}
+
+Arrange the nine Peres--Mermin observables
+\[
+\begin{array}{ccc}
+X\otimes I & I\otimes X & X\otimes X\\
+I\otimes Y & Y\otimes I & Y\otimes Y\\
+X\otimes Y & Y\otimes X & Z\otimes Z
+\end{array}
+\]
+with Hermitian constraint signs: all three rows and the first two columns multiply to $+I$; the
+third column $\{X\otimes X,Y\otimes Y,Z\otimes Z\}$ multiplies to $-I$. Let $\mu_{\mathrm{PM}}$ be
+the $18$-letter concatenation of the six context words; each letter occurs exactly twice, so by
+Lemma~\ref{lem:gauge} its evaluation in $R$ over arbitrary $\pm$ real lifts is a well-defined
+element of $\{\pm I\}$.
+
+\begin{theorem}[Detection]\label{thm:detection}
+$\ip{[\beta_R]}{\mu_{\mathrm{PM}}}=-1$. Hence $[\beta_R]\neq0$, the shadow class
+\eqref{eq:realshadow} is nonzero at $n=4$ and, by the signed form of the word, which is invariant under
+arbitrary $\U(1)$ relifts, the extension \eqref{eq:ext1} is nonsplit and the
+canonical class $[\omega]\in H^2([X/\PU(4)];\underline{\U(1)})$ of the MASA context stack is
+nontrivial, witnessed by the Peres--Mermin configuration.
+\end{theorem}
+\STAT{\COMPLETE{} (evaluated over all $2^9=512$ letter relifts: $-I$ in every case).}
+
+\begin{theorem}[Bridge to valuations]\label{thm:bridge}
+A noncontextual value assignment is a map $v$ from the nine observables to $\{\pm1\}$ with
+$\prod_{O\in c}v(O)=\epsilon(c)$ for each context $c$. Such $v$ exists iff $\prod_c\epsilon(c)=+1$;
+since each observable lies in exactly two contexts, this product equals the pairing of
+Theorem~\ref{thm:detection}, $=-1$, so no assignment exists, and nonexistence is equivalent to
+nonvanishing of that pairing.
+\end{theorem}
+\begin{proof}
+Multiplying the six constraints leaves $\prod_c\epsilon(c)$ on the right and $\prod_O v(O)^2=+1$ on
+the left, so a global $v$ forces $\prod_c\epsilon(c)=+1$. An exhaustive search finds $0$ of the
+$2^9$ assignments satisfy all six constraints, matching $\prod_c\epsilon(c)=-1$. Conversely the six
+constraints have exactly one dependency over $\Z_2$ (their sum), so $\prod_c\epsilon(c)=+1$ is also
+sufficient.
+\end{proof}
+\STAT{\COMPLETE.} This is the Okay--Roberts--Bartlett--Raussendorf topological obstruction
+\cite{ORBR} in the present normalization; the geometric content added here is its identification
+with the real shadow of the canonical MASA-stack class of Items~B--D.
+
+\subsection{Consistency with the magic-state divide}
+
+The two coefficient levels differ in which words are admissible: over $\U(1)$ every letter needs
+exponent sum zero, over $\Z_2$ even multiplicity is enough. The Peres--Mermin sign is visible at both
+levels. The reduction to the shadow is
+furnished geometrically by $\Nt\cap O(n)=B_n$. For even $n$ the shadow is nonsplit and, at $n=4$,
+Peres--Mermin --- matching the contextuality of the qubit stabilizer subtheory. For odd $n$ the
+shadow splits, consistent with Gross's discrete Hudson theorem and the nonnegative discrete Wigner
+function of odd-dimensional stabilizer subtheories~\cite{Gross,ROZF,RBDOB}. Replacing $B_n$ by the
+$d$-monomial shadow $\mu_d\wr S_n=\Z_d^n\rtimes S_n$ (kernel the scalar diagonal $\Z_d$) gives, by
+the same $S_n$-equivariant retraction arithmetic (Lemma~\ref{lem:equiv}), a shadow class of order
+exactly $\gcd(n,d)$; the extension splits iff $\gcd(n,d)=1$, of which Theorem~\ref{thm:dichotomy} is
+the case $d=2$.
+
 \section{Status of each step}\label{sec:status}
 % ======================================================================
 
@@ -899,7 +1202,7 @@ C & Order exactly $n$ & Complete \\
 \;Prop.~\ref{prop:robust} & No nonlinear/discontinuous/non-module evasion & Complete \\
 \midrule
 E & $H^2(\PN(T);\U(1))\cong\Z/n\oplus\Z_2$ ($n\ge4$) & Complete (iso); Sketch inputs;
-Gap (generator, $n$ even) \\
+generator all $n$ (Thm~\ref{thm:evenN}) \\
 \;Thm.~\ref{thm:LHS} & LHS spectral sequence exists & Sketch [Moore IV] \\
 \;Lem.~\ref{lem:toruscoh} & $H^{\le2}_{\sm}(\Tp;\U(1))$ & $q{=}0,1$ Complete; $q{=}2{=}0$
 Sketch [Seg, Wig] \\
@@ -907,32 +1210,72 @@ Sketch [Seg, Wig] \\
 (iii) Sketch [Schur] \\
 \;Prop.~\ref{prop:diffs} & All differentials to deg.\ $2$ vanish & Complete \\
 \;Thm.~\ref{thm:h2} & $H^2\cong\Z/n\oplus H^2(S_n;\U(1))$ & Complete (group iso) \\
-\;Prop.~\ref{prop:gen} & $[\alpha]$ generates $\Z/n$ & Complete ($n$ odd); \textbf{Gap}
-($n$ even) \\
+\;Prop.~\ref{prop:gen} & $[\alpha]$ generates $\Z/n$ & Complete ($n$ odd); Complete via
+Thm~\ref{thm:evenN} ($n$ even) \\
 \bottomrule
 \end{tabular}
 \end{center}
 
 \medskip
-\noindent\textbf{Single most important gap to close first.}
-Proposition~\ref{prop:gen}/Remark~\ref{rem:gap} for \emph{even} $n$: prove that
-$(n/2)[\alpha]$ is not the inflated Schur class, equivalently that the transgression cocycle
-$\gamma\in H^1(S_n;A_{n-1})=\Z/n$ of the extension \eqref{eq:ext1} is a generator. This does
-not affect the isomorphism type of $H^2$ (already proved), only the statement that the
-\emph{canonical} class is a generator of the $\Z/n$ summand rather than a generator-plus-Schur.
+\noindent\textbf{The generation gap for even $n$ is closed.}
+Proposition~\ref{prop:gen}/Remark~\ref{rem:gap} asked, for \emph{even} $n$, whether
+$(n/2)[\alpha]$ is not the inflated Schur class, equivalently whether the transgression
+cocycle $\gamma\in H^1(S_n;A_{n-1})=\Z/n$ of the extension \eqref{eq:ext1} is a generator.
+Theorem~\ref{thm:evenN} (\S\ref{sec:evenN}) closes this for every $n$, via
+Proposition~\ref{prop:zeroschur}: the $\Z_2$ (Schur) component of the canonical class $c$
+vanishes identically, because $S_n$ lifts to $N(T)$ with no scalar phase, so $c=(a,0)$ under
+the splitting, and the order-$n$ theorem then forces $a$ to generate $\Z/n$. This does not
+merely leave the isomorphism type of $H^2$ unchanged (already proved); it upgrades
+Prop.~\ref{prop:gen} from ``Complete ($n$ odd); Gap ($n$ even)'' to complete for all $n$. The
+projection onto the Schur summand is restriction to $S_n$, by Proposition~\ref{prop:diffs}(i).
+
+\paragraph{Use of AI tools.} Large-language-model assistants (OpenAI ChatGPT, Anthropic Claude) were used
+for derivations, code, literature search, testing and drafting. The author is responsible for the results.
 
 % ======================================================================
 \begin{thebibliography}{99}
 
+% --- prior work: the value classification, the cohomological criterion, the magic-state side ---
+\bibitem{ACC} S.~Abramsky, \c{S}.-I.~Cercelescu, C.~Constantin, \emph{Commutation Groups and
+State-Independent Contextuality}, in \emph{9th International Conference on Formal Structures for
+Computation and Deduction (FSCD 2024)}, LIPIcs \textbf{299}, 28:1--28:20, Schloss
+Dagstuhl--Leibniz-Zentrum f\"ur Informatik (2024); extended version arXiv:2603.12197 (2026).
+
+\bibitem{ORBR} C.~Okay, S.~Roberts, S.~D.~Bartlett, R.~Raussendorf, \emph{Topological proofs of
+contextuality in quantum mechanics}, Quantum Inf.\ Comput.\ \textbf{17}, 1135 (2017);
+arXiv:1701.01888.
+
+\bibitem{ROZF} R.~Raussendorf, C.~Okay, M.~Zurel, P.~Feldmann, \emph{The role of cohomology in
+quantum computation with magic states}, Quantum \textbf{7}, 979 (2023); arXiv:2110.11631.
+
+\bibitem{Gross} D.~Gross, \emph{Hudson's theorem for finite-dimensional quantum systems},
+J.~Math.\ Phys.\ \textbf{47}, 122107 (2006); arXiv:quant-ph/0602001.
+
+\bibitem{RBDOB} R.~Raussendorf, D.~E.~Browne, N.~Delfosse, C.~Okay, J.~Bermejo-Vega,
+\emph{Contextuality and Wigner-function negativity in qubit quantum computation}, Phys.\ Rev.\ A
+\textbf{95}, 052334 (2017); arXiv:1511.08506.
+
+\bibitem{UnifiedKS} M.~Frembs, \emph{Coming full circle: A unified framework for Kochen-Specker
+contextuality}, arXiv:2501.09750 (2025).
+
+\bibitem{SpectralStacks} S.-Y.~Chang, \emph{Categorified spectral duality: from operator systems
+to spectral stacks and back}, arXiv:2606.16949 (2026).
+
+\bibitem{Mermin} N.~D.~Mermin, \emph{Simple unified form for the major no-hidden-variables
+theorems}, Phys.\ Rev.\ Lett.\ \textbf{65}, 3373 (1990).
+
+\bibitem{Peres} A.~Peres, \emph{Incompatible results of quantum measurements}, Phys.\ Lett.\ A
+\textbf{151}, 107 (1990).
+
+\bibitem{KS} S.~Kochen, E.~P.~Specker, \emph{The problem of hidden variables in quantum mechanics},
+J.~Math.\ Mech.\ \textbf{17}, 59 (1967).
+
+% --- foundations: stacks/gerbes, topological-group cohomology, Lie groupoids, Schur multiplier ---
 \bibitem{BehrendXu} K.~Behrend, P.~Xu, \emph{Differentiable stacks and gerbes},
 J.~Symplectic Geom.\ \textbf{9} (2011), 285--341.
 
 \bibitem{TXL} J.-L.~Tu, P.~Xu, C.~Laurent-Gengoux, \emph{Twisted $K$-theory of
 differentiable stacks}, Ann.\ Sci.\ \'Ecole Norm.\ Sup.\ (4) \textbf{37} (2004), 841--910.
-
-\bibitem{Crainic} M.~Crainic, \emph{Differentiable and algebroid cohomology, van Est
-isomorphisms, and characteristic classes}, Comment.\ Math.\ Helv.\ \textbf{78} (2003),
-681--721.
 
 \bibitem{Segal} G.~Segal, \emph{Cohomology of topological groups}, in \emph{Symposia
 Mathematica IV} (INDAM, 1968/69), Academic Press (1970), 377--387.
@@ -954,8 +1297,7 @@ Subgroups, and Representations of Reductive Groups}, 2nd ed., Math.\ Surveys Mon
 \textbf{67}, Amer.\ Math.\ Soc.\ (2000).
 
 \bibitem{Lichtenbaum} S.~Lichtenbaum, \emph{The Weil-\'etale topology on schemes over finite
-fields}, Compos.\ Math.\ \textbf{141} (2005), 689--702. (Hochschild--Serre for site
-cohomology.)
+fields}, Compos.\ Math.\ \textbf{141} (2005), 689--702.
 
 \bibitem{Flach} M.~Flach, \emph{Cohomology of topological groups with applications to the
 Weil group}, Compos.\ Math.\ \textbf{144} (2008), 633--656.
@@ -977,48 +1319,8 @@ alternierenden Gruppe durch gebrochene lineare Substitutionen}, J.~Reine Angew.\
 et de $C^*$-alg\`ebres}, Bull.\ Soc.\ Math.\ France \textbf{91} (1963), 227--284.
 
 \bibitem{Brown} K.~S.~Brown, \emph{Cohomology of Groups}, Grad.\ Texts in Math.\
-\textbf{87}, Springer (1982). (LHS spectral sequence, Shapiro's lemma, inflation--restriction.)
+\textbf{87}, Springer (1982).
 
 \end{thebibliography}
-
-
-\section{Resolution of the even-$n$ generation gap}\label{sec:evenN}
-Earlier drafts flagged, as open at even $n$, whether the canonical class $c$ \emph{generates} the
-$\mathbb{Z}/n$ summand of $H^{2}(\mathrm{PN}(T);\mathrm{U}(1))\cong\mathbb{Z}/n\oplus\mathbb{Z}_{2}$.
-We close it. The two constituent facts are machine-checked in \texttt{verification/paperA\_evenN.py}.
-
-\begin{lemma}[The order alone is not enough at $n\equiv2\ (4)$]
-In $\mathbb{Z}/n\oplus\mathbb{Z}_{2}$ an element of order $n$ need not have a generating first
-coordinate: for $n\equiv2\pmod4$ the element $(2,1)\in\mathbb{Z}/6\oplus\mathbb{Z}_{2}$ has order $6$
-while $\langle2\rangle\subsetneq\mathbb{Z}/6$. Thus ``order $n$'' does not by itself place $c$ in the
-standard $\mathbb{Z}/n$ summand.
-\end{lemma}
-
-\begin{proposition}[Zero Schur component]\label{prop:zeroschur}
-The $\mathbb{Z}_{2}$ (Schur) summand of $H^{2}(\mathrm{PN}(T);\mathrm{U}(1))$ is $H^{2}(S_{n};\mathrm{U}(1))$
-embedded by inflation along the split projection $\mathrm{PN}(T)=(T/\mathrm{U}(1))\rtimes S_{n}\to S_{n}$,
-and its complementary projection is restriction to the $S_{n}$ subgroup. The symmetric group lifts to
-honest permutation matrices $P_{\sigma}\in N(T)$ with $P_{\sigma}P_{\tau}=P_{\sigma\tau}$ \emph{exactly}
-(no scalar phase), so the central extension $\mathrm{U}(1)\to N(T)\to\mathrm{PN}(T)$ splits over $S_{n}$
-and $\operatorname{res}_{S_{n}}(c)=0$. Hence the $\mathbb{Z}_{2}$ component of $c$ vanishes, for every
-$n$.
-\end{proposition}
-
-\begin{theorem}[Generation, all $n$]\label{thm:evenN}
-$c$ generates the $\mathbb{Z}/n$ summand of $H^{2}(\mathrm{PN}(T);\mathrm{U}(1))$ for every $n$, in
-particular $n=4$ (Peres--Mermin).
-\end{theorem}
-\begin{proof}
-By Proposition~\ref{prop:zeroschur} the Schur component of $c$ vanishes, so under the splitting
-$c=(a,0)$. By the order theorem $c$ has order exactly $n$, whence $a$ has order $n$, i.e.\ $a$
-generates $\mathbb{Z}/n$; therefore $\langle c\rangle=\mathbb{Z}/n\oplus0$ is the standard summand.
-\end{proof}
-
-\paragraph{Residual (one textbook step).} The argument uses one standard, non-elementary fact: for a
-\emph{split} extension the restriction to the complement $S_{n}$ retracts the inflation of
-$H^{2}(S_{n})$ --- so $\operatorname{res}_{S_{n}}$ is exactly the $\mathbb{Z}_{2}$-projection --- and
-annihilates the $E_{\infty}^{1,1}=\mathbb{Z}/n$ part. This is the usual behaviour of the
-Lyndon--Hochschild--Serre edge maps for a split extension; a specialist should confirm it in the
-smooth/topological setting. Modulo this identification the gap is closed.
 
 \end{document}

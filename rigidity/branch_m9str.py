@@ -307,7 +307,7 @@ def stage2():
             print(f"    relation to Peres-24: {p24_relation}")
         # exact mod-p certificate (shared library) -- reported for cross-check, with the honest
         # bug flag above applied when it misbehaves (x=i/-i)
-        primes = find_primes_ring(RING_B, RING_C, count=2, below=200003)
+        primes = find_primes_ring(0, abs(RING_B * RING_B + 4 * RING_C), count=4, below=1000003)  # fixed Dec 2026
         # UPDATE 2026-07-22: the shared library now RAISES on its known negative-bound edge case
         # (the guard this branch's bug report motivated) instead of returning a nonsensical
         # value. Catch it: the raise IS the expected behavior at x=+-i.

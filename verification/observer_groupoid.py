@@ -9,16 +9,17 @@
 #     product against an SU closer; hol itself is section-dependent, but hol^2 in {+-1}
 #     is invariant under Weyl regauging of every switch. Machine: MUB triangle
 #     (T -> Tx -> Ty -> T) gives hol^2 = -1 under ALL random Weyl regaugings and SU
-#     closers; loops whose switches stabilize a single context give hol^2 = +1.
+#     closers; loops of Weyl switches give hol^2 = +1.
 #     (V12 pins hol = -i in the Clifford presentation and hardware-excludes -i at ray
 #     level ~56 sigma; here the gauge-robust Z2 invariant is isolated.)
 # ADVERSARIAL PASS #1 PINS (Paper D corrections):
 #   * hol^2 invariance is PROVED, not just sampled: every Weyl element has det +-1 and
 #     every closer is SU, so regauging multiplies hol by +-1 only. Machine-checked below.
 #   * CONVERSE FAILS: the 2-cycle T -> Tx -> T with switches (H,H) traverses a
-#     complementary pair yet has hol^2 = +1 (det H^2 = 1). So hol^2 = -1 detects the
-#     ORIENTED MUB TRIANGLE (odd tau-switch parity), NOT pairwise complementarity;
-#     nontriviality REQUIRES complementary switching but not conversely.
+#     complementary pair yet has hol^2 = +1 (det H^2 = 1).
+#   * NECESSITY FAILS TOO (corrected December 2026): the one-switch loop S stays in the
+#     Z context and has hol = i, hol^2 = -1. hol^2 is the parity of S in the word of
+#     switches, not a property of the contexts visited.
 #   * scope: the +1 statement holds for WEYL switches; non-Weyl stabilizer elements
 #     (generic diagonals) have arbitrary det and are excluded by the Weyl-gauge setup.
 import numpy as np, itertools
